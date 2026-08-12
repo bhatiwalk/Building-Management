@@ -1,0 +1,148 @@
+@model BuildingManagement.Models.ViewModels.TenantDashboardViewModel
+@{
+    ViewData["Title"] = "My Dashboard";
+    var currency = "₹";
+}
+
+@if (Model.FlatNotFound)
+{
+    <div class="alert alert-warning">
+        तुमच्या खात्याशी flat जोडलेला नाही. कृपया Building Admin ला संपर्क करा.
+    </div>
+    return;
+}
+
+<div class="page-header">
+    <h2>नमस्कार, @Model.MyFlat?.TenantName!</h2>
+    <span class="badge badge-info badge-status fs-6">My Flat: @Model.MyFlat?.FlatNumber</span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-door-open"></i></div>
+            <div>
+                <div class="stat-label">My Flat</div>
+                <div class="stat-value">@Model.MyFlat?.FlatNumber</div>
+                <div class="stat-sub">@Model.MyFlat?.FlatType · @Model.MyFlat?.TenantName</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-cash-coin"></i></div>
+            <div>
+                <div class="stat-label">माझी भाडे जमा</div>
+                <div class="stat-value">@Model.PaidMonths महिने</div>
+                <div class="stat-sub">चालू महिना:
+                    @if (Model.RentStatus?.Status == RentStatus.Paid)
+                    {
+                        <span class="badge badge-paid badge-status">जमा ✓</span>
+                    }
+                    else if (Model.RentStatus?.Status == RentStatus.Overdue)
+                    {
+                        <span class="badge badge-overdue badge-status">थकीत</span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-pending badge-status">Pending</span>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-exclamation-triangle"></i></div>
+            <div>
+                <div class="stat-label">माझ्या तक्रारी</div>
+                <div class="stat-value">@Model.MyComplaints.Count</div>
+                <div class="stat-sub">@Model.OpenComplaints open</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">माझी Flat माहिती</h5>
+                <table class="table mb-0">
+                    <tr><td class="fw-semibold">Flat No.</td><td>@Model.MyFlat?.FlatNumber</td></tr>
+                    <tr><td class="fw-semibold">Flat Type</td><td>@Model.MyFlat?.FlatType</td></tr>
+                    <tr><td class="fw-semibold">मासिक भाडे</td><td>@currency@Model.MyFlat?.MonthlyRent.ToString("N0")</td></tr>
+                    <tr><td class="fw-semibold">Lease End</td><td>@Model.MyFlat?.LeaseEndDate?.ToString("dd MMM yyyy")</td></tr>
+                    <tr><td class="fw-semibold">Deposit</td><td>@currency@Model.MyFlat?.SecurityDeposit.ToString("N0")</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">माझी तक्रार नोंदवा</h5>
+                <form asp-action="NewComplaint" method="post">
+                    <div class="mb-3">
+                        <label class="form-label">Category</label>
+                        <select name="category" class="form-select">
+                            <option>Plumbing</option><option>Electrical</option><option>Lift</option><option>Parking</option>
+                            <option>Noise</option><option>Internet</option><option>Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Priority</label>
+                        <select name="priority" class="form-select" asp-items="Html.GetEnumSelectList<BuildingManagement.Models.ComplaintPriority>()"></select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">तक्रार विवरण</label>
+                        <textarea name="description" class="form-control" rows="3" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary">तक्रार नोंदवा</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">माझ्या तक्रारी</h5>
+                @if (Model.MyComplaints.Count == 0)
+                {
+                    <p class="text-muted mb-0">तुमची अजून एकही तक्रार नाही.</p>
+                }
+                @foreach (var c in Model.MyComplaints)
+                {
+                    <div class="border rounded p-2 mb-2">
+                        <div class="d-flex justify-content-between">
+                            <strong>@c.Category</strong>
+                            @if (c.Status == ComplaintStatus.Open) { <span class="badge badge-open badge-status">Open</span> }
+                            else if (c.Status == ComplaintStatus.InProgress) { <span class="badge badge-progress badge-status">Progress</span> }
+                            else { <span class="badge badge-closed badge-status">Closed ✓</span> }
+                        </div>
+                        <small class="text-muted">@c.CreatedAt.ToString("dd MMM yyyy")</small>
+                        <p class="mb-0 mt-1 small">@c.Description</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Notice Board</h5>
+                @if (Model.Notices.Count == 0)
+                {
+                    <p class="text-muted mb-0">अजून notices नाहीत.</p>
+                }
+                @foreach (var n in Model.Notices)
+                {
+                    <div class="border-bottom py-2">
+                        <strong>@n.Title</strong> @if (n.IsPinned) { <span class="badge badge-info badge-status">Pinned</span> }
+                        <p class="mb-0 small">@n.Content</p>
+                        <small class="text-muted">@n.PostedAt.ToString("dd MMM yyyy")</small>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

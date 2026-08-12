@@ -1,0 +1,84 @@
+using BuildingManagement.Data;
+using BuildingManagement.Models;
+using BuildingManagement.Models.ViewModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace BuildingManagement.Controllers;
+
+[Authorize(Roles = "Admin")]
+public class RentController : Controller
+{
+    private readonly ApplicationDbContext _db;
+
+    public RentController(ApplicationDbContext db)
+    {
+        _db = db;
+    }
+
+    public async Task<IActionResult> Index(int? month, int? year)
+    {
+        var target = new DateTime(year ?? DateTime.Today.Year, month ?? DateTime.Today.Month, 1);
+        var flats = await _db.Flats.OrderBy(f => f.FlatNumber).ToListAsync();
+        var payments = await _db.RentPayments
+            .Include(r => r.Flat)
+            .Where(r => r.Month == target)
+            .ToListAsync();
+
+        // Ensure each occupied flat has a row for the month
+        var existing = payments.Select(p => p.FlatId).ToHashSet();
+        foreach (var flat in flats.Where(f => f.Status != FlatStatus.Vacant && !existing.Contains(f.Id)))
+        {
+            _db.RentPayments.Add(new RentPayment
+            {
+                FlatId = flat.Id,
+                Month = target,
+                Amount = flat.MonthlyRent,
+                Status = flat.Status == FlatStatus.Pending ? RentStatus.Overdue : RentStatus.Pending
+            });
+            payments.Add(new RentPayment { FlatId = flat.Id, Flat = flat, Month = target, Amount = flat.MonthlyRent, Status = flat.Status == FlatStatus.Pending ? RentStatus.Overdue : RentStatus.Pending });
+        }
+        await _db.SaveChangesAsync();
+
+        var vm = new RentIndexViewModel
+        {
+            Month = target,
+            Flats = flats,
+            Payments = payments.OrderBy(p => p.Flat?.FlatNumber).ToList()
+        };
+        return View(vm);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MarkPaid(int id, string paymentMethod, DateTime? paidDate, string? txnId, string? notes)
+    {
+        var payment = await _db.RentPayments.FindAsync(id);
+        if (payment == null) return NotFound();
+
+        payment.Status = RentStatus.Paid;
+        payment.PaymentMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "Cash" : paymentMethod;
+        payment.PaidDate = paidDate ?? DateTime.Today;
+        payment.TxnId = string.IsNullOrWhiteSpace(txnId) ? $"RCT-{DateTime.Now:yyyyMMddHHmmss}" : txnId;
+        payment.Notes = notes;
+
+        if (payment.Flat != null) { } // keep navigation simple
+        await _db.SaveChangesAsync();
+
+        return RedirectToAction(nameof(Index), new { month = payment.Month.Month, year = payment.Month.Year });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> MarkPending(int id)
+    {
+        var payment = await _db.RentPayments.FindAsync(id);
+        if (payment == null) return NotFound();
+
+        payment.Status = RentStatus.Pending;
+        payment.PaidDate = null;
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index), new { month = payment.Month.Month, year = payment.Month.Year });
+    }
+}

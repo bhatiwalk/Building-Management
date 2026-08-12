@@ -1,0 +1,55 @@
+@model List<BuildingManagement.Models.Vendor>
+@{
+    ViewData["Title"] = "Vendors";
+    var currency = "₹";
+}
+
+<div class="page-header">
+    <h2>Vendors & Suppliers <small class="text-muted fs-6">ठेकेदार, करार, payment tracking</small></h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Vendor जोडा</a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4"><div class="card stat-card"><div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-shop"></i></div>
+        <div><div class="stat-label">एकूण Vendors</div><div class="stat-value">@ViewBag.Total</div></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle"></i></div>
+        <div><div class="stat-label">Active Contracts</div><div class="stat-value">@ViewBag.Active</div></div></div></div>
+    <div class="col-md-4"><div class="card stat-card"><div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-currency-rupee"></i></div>
+        <div><div class="stat-label">Contract Value (monthly)</div><div class="stat-value">@currency@ViewBag.ContractValue.ToString("N0")</div></div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Vendor यादी</h5>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>नाव</th><th>Category</th><th>Phone</th><th>Contract</th><th>Amount</th><th>Description</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                    @foreach (var v in Model)
+                    {
+                        <tr>
+                            <td><strong>@v.Name</strong></td>
+                            <td>@v.Category</td>
+                            <td>@v.Phone</td>
+                            <td>@(v.ContractStart?.ToString("MMM yyyy") ?? "—") → @(v.ContractEnd?.ToString("MMM yyyy") ?? "—")</td>
+                            <td>@currency@v.ContractAmount.ToString("N0")</td>
+                            <td>@v.Description</td>
+                            <td>
+                                @if (v.IsActive) { <span class="badge badge-active badge-status">Active</span> }
+                                else { <span class="badge badge-vacant badge-status">Inactive</span> }
+                            </td>
+                            <td>
+                                <form asp-action="ToggleActive" asp-route-id="@v.Id" method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">Toggle</button>
+                                </form>
+                                <form asp-action="Delete" asp-route-id="@v.Id" method="post" class="d-inline" onsubmit="return confirm('Vendor हटवायचा?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

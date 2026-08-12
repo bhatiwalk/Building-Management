@@ -1,0 +1,84 @@
+@model BuildingManagement.Models.ViewModels.ReportViewModel
+@{
+    ViewData["Title"] = "Monthly Report";
+    var currency = "₹";
+}
+
+<div class="page-header">
+    <h2>Monthly Report — <span class="text-muted">@Model.Month.ToString("MMMM yyyy") Income & Expense Summary</span></h2>
+    <form method="get" class="d-inline-flex gap-2">
+        <select name="month" class="form-select" style="width:auto;">
+            @for (int m = 1; m <= 12; m++)
+            {
+                <option value="@m" selected="@(m == Model.Month.Month)">@(new DateTime(2000, m, 1).ToString("MMMM"))</option>
+            }
+        </select>
+        <select name="year" class="form-select" style="width:auto;">
+            @for (int y = DateTime.Today.Year - 2; y <= DateTime.Today.Year; y++)
+            {
+                <option value="@y" selected="@(y == Model.Month.Year)">@y</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-primary">पहा</button>
+        <button type="button" class="btn btn-outline-danger" onclick="window.print()"><i class="bi bi-file-pdf"></i> PDF Download</button>
+    </form>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title text-success">Income</h5>
+                <table class="table">
+                    <tbody>
+                        <tr><td>Rent जमा</td><td class="text-end">+@currency@Model.RentIncome.ToString("N0")</td></tr>
+                        <tr><td>Security Deposit (new)</td><td class="text-end">+@currency@Model.DepositIncome.ToString("N0")</td></tr>
+                        <tr class="fw-bold fs-5"><td>एकूण Income</td><td class="text-end text-success">@currency@Model.TotalIncome.ToString("N0")</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title text-danger">Expenses</h5>
+                <table class="table">
+                    <tbody>
+                        <tr><td>Staff Salary</td><td class="text-end">-@currency@Model.StaffSalary.ToString("N0")</td></tr>
+                        <tr><td>Water (Municipal + Tanker)</td><td class="text-end">-@currency@Model.WaterExpense.ToString("N0")</td></tr>
+                        <tr><td>Electricity</td><td class="text-end">-@currency@Model.ElectricityExpense.ToString("N0")</td></tr>
+                        <tr><td>Maintenance & Repair</td><td class="text-end">-@currency@Model.MaintenanceExpense.ToString("N0")</td></tr>
+                        <tr><td>Cleaning</td><td class="text-end">-@currency@Model.CleaningExpense.ToString("N0")</td></tr>
+                        <tr><td>Other</td><td class="text-end">-@currency@Model.OtherExpense.ToString("N0")</td></tr>
+                        <tr class="fw-bold fs-5"><td>एकूण Expense</td><td class="text-end text-danger">-@currency@Model.TotalExpense.ToString("N0")</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-4 border-success">
+    <div class="card-body">
+        <h5 class="card-title">Net Balance — @Model.Month.ToString("MMMM yyyy")</h5>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="bg-success bg-opacity-10 p-4 rounded text-center">
+                    <div class="text-muted small">Net Profit (@Model.Month.ToString("MMMM yyyy"))</div>
+                    <div class="fw-bold small">Income @currency@Model.TotalIncome.ToString("N0") − Expenses @currency@Model.TotalExpense.ToString("N0")</div>
+                    <div class="fs-2 fw-bold text-success">+@currency@Model.NetProfit.ToString("N0")</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <table class="table mb-0">
+                    <tbody>
+                        <tr><td>थकीत भाडे</td><td class="text-end text-danger">@currency@Model.OverdueRent.ToString("N0") pending</td></tr>
+                        <tr><td>Water Tanker Pending</td><td class="text-end text-danger">@currency@Model.PendingTanker.ToString("N0") pending</td></tr>
+                        <tr><td>Staff Salary Pending</td><td class="text-end text-danger">@currency@Model.PendingSalary.ToString("N0") pending</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,82 @@
+@{
+    ViewData["Title"] = "Staff Portal";
+    List<BuildingManagement.Models.Notice> notices = ViewBag.Notices;
+    List<BuildingManagement.Models.Complaint> topComplaints = ViewBag.TopComplaints;
+}
+
+<div class="page-header">
+    <h2>Staff Portal <small class="text-muted fs-6">आजची कामे एका नजरेत</small></h2>
+    <span class="badge badge-info badge-status fs-6">@User.Identity?.Name</span>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-triangle"></i></div>
+            <div>
+                <div class="stat-label">Open Complaints</div>
+                <div class="stat-value">@ViewBag.OpenComplaints</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-arrow-repeat"></i></div>
+            <div>
+                <div class="stat-label">In Progress</div>
+                <div class="stat-value">@ViewBag.InProgress</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-person-badge"></i></div>
+            <div>
+                <div class="stat-label">Visitors Inside</div>
+                <div class="stat-value">@ViewBag.InsideVisitors</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <h5 class="card-title mb-0">आजच्या तक्रारी</h5>
+                    <a asp-action="Complaints" class="btn btn-sm btn-outline-primary">सर्व बघा</a>
+                </div>
+                @foreach (var c in topComplaints)
+                {
+                    <div class="border rounded p-2 mb-2">
+                        <div class="d-flex justify-content-between">
+                            <strong>@c.Category — Flat @c.FlatNumber</strong>
+                            @if (c.Status == ComplaintStatus.Open) { <span class="badge badge-open badge-status">Open</span> }
+                            else { <span class="badge badge-progress badge-status">Progress</span> }
+                        </div>
+                        <p class="mb-0 small">@c.Description</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <h5 class="card-title mb-0">Notice Board</h5>
+                    <a asp-action="Notices" class="btn btn-sm btn-outline-primary">सर्व बघा</a>
+                </div>
+                @foreach (var n in notices)
+                {
+                    <div class="border-bottom py-2">
+                        <strong>@n.Title</strong>
+                        <p class="mb-0 small">@n.Content</p>
+                        <small class="text-muted">@n.PostedAt.ToString("dd MMM yyyy")</small>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

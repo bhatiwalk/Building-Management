@@ -1,0 +1,53 @@
+@model List<BuildingManagement.Models.Visitor>
+@{
+    ViewData["Title"] = "Visitors";
+}
+
+<div class="page-header">
+    <h2>Visitor Log <small class="text-muted fs-6">Security gate — आत/बाहेर</small></h2>
+    <a asp-action="CreateVisitor" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Visitor Entry</a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-6"><div class="card stat-card"><div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-person-lines-fill"></i></div>
+        <div><div class="stat-label">एकूण Visitors</div><div class="stat-value">@Model.Count</div></div></div></div>
+    <div class="col-md-6"><div class="card stat-card"><div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-hourglass-split"></i></div>
+        <div><div class="stat-label">आत असलेले (Inside)</div><div class="stat-value">@ViewBag.Inside</div></div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Visitor यादी</h5>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Visitor</th><th>Phone</th><th>Vehicle</th><th>Flat</th><th>Purpose</th><th>Check-in</th><th>Check-out</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                    @foreach (var v in Model)
+                    {
+                        <tr>
+                            <td><strong>@v.Name</strong></td>
+                            <td>@v.Phone</td>
+                            <td>@(v.VehicleNumber ?? "—")</td>
+                            <td>@(v.FlatNumber ?? "—")</td>
+                            <td>@v.Purpose</td>
+                            <td>@v.CheckIn.ToString("dd MMM HH:mm")</td>
+                            <td>@(v.CheckOut?.ToString("dd MMM HH:mm") ?? "—")</td>
+                            <td>
+                                @if (v.IsInside) { <span class="badge badge-progress badge-status">Inside</span> }
+                                else { <span class="badge badge-closed badge-status">घरी परतले</span> }
+                            </td>
+                            <td>
+                                @if (v.IsInside)
+                                {
+                                    <form asp-action="VisitorCheckOut" asp-route-id="@v.Id" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">Check-out</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

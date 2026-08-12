@@ -1,0 +1,164 @@
+@model BuildingManagement.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    string monthName = Model.CurrentMonth.ToString("MMMM yyyy");
+    var currency = "₹";
+}
+
+<div class="page-header">
+    <h2>Dashboard — <span class="text-muted">स्वागत! आजची माहिती एका नजरेत</span></h2>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-door-open"></i></div>
+            <div>
+                <div class="stat-label">एकूण Flats</div>
+                <div class="stat-value">@Model.TotalFlats</div>
+                <div class="stat-sub">@Model.OccupiedFlats occupied · @Model.VacantFlats vacant</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-cash-coin"></i></div>
+            <div>
+                <div class="stat-label">भाडे जमा (@monthName)</div>
+                <div class="stat-value">@currency@Model.TotalRentCollected.ToString("N0")</div>
+                <div class="stat-sub">@Model.FlatsPaidCount of @Model.OccupiedFlats flats paid</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-octagon"></i></div>
+            <div>
+                <div class="stat-label">थकीत भाडे</div>
+                <div class="stat-value">@currency@Model.OverdueRent.ToString("N0")</div>
+                <div class="stat-sub">@Model.OverdueCount flats overdue</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-people"></i></div>
+            <div>
+                <div class="stat-label">Staff</div>
+                <div class="stat-value">@Model.StaffCount</div>
+                <div class="stat-sub">full-time & part-time</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-droplet-half"></i></div>
+            <div>
+                <div class="stat-label">Water खर्च</div>
+                <div class="stat-value">@currency@Model.WaterExpense.ToString("N0")</div>
+                <div class="stat-sub">@Model.TankerCount tankers this month</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-triangle"></i></div>
+            <div>
+                <div class="stat-label">Complaints</div>
+                <div class="stat-value">@(Model.OpenComplaints + Model.InProgressComplaints)</div>
+                <div class="stat-sub">@Model.OpenComplaints open · @Model.InProgressComplaints in progress</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <div class="stat-icon bg-secondary bg-opacity-10 text-secondary"><i class="bi bi-piggy-bank"></i></div>
+            <div>
+                <div class="stat-label">Total Deposit</div>
+                <div class="stat-value">@currency@Model.TotalDeposit.ToString("N0")</div>
+                <div class="stat-sub">@Model.OccupiedFlats tenants</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card stat-card">
+            <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-graph-up-arrow"></i></div>
+            <div>
+                <div class="stat-label">Net Income</div>
+                <div class="stat-value">@currency@Model.NetIncome.ToString("N0")</div>
+                <div class="stat-sub">after all expenses</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="card-title">@monthName — Rent Status</h5>
+                    <span class="badge badge-info">या महिन्याचे भाडे</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr><th>Flat</th><th>किरायेदार</th><th>भाडे</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var flat in Model.Flats.Where(f => f.Status != FlatStatus.Vacant))
+                            {
+                                <tr>
+                                    <td><strong>@flat.FlatNumber</strong></td>
+                                    <td>@flat.TenantName</td>
+                                    <td>@currency@flat.MonthlyRent.ToString("N0")</td>
+                                    <td>
+                                        @if (flat.Status == FlatStatus.Active)
+                                        {
+                                            <span class="badge badge-paid badge-status">जमा</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge badge-pending badge-status">Pending</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Recent Complaints</h5>
+                @foreach (var c in Model.RecentComplaints)
+                {
+                    <div class="d-flex justify-content-between align-items-start border-bottom py-2">
+                        <div>
+                            <strong>@c.Category — Flat @c.FlatNumber</strong><br />
+                            <small class="text-muted">@c.TenantName · @c.CreatedAt.ToString("dd MMM")</small>
+                        </div>
+                        @if (c.Status == ComplaintStatus.Open)
+                        {
+                            <span class="badge badge-open badge-status">Open</span>
+                        }
+                        else if (c.Status == ComplaintStatus.InProgress)
+                        {
+                            <span class="badge badge-progress badge-status">Progress</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-closed badge-status">Closed</span>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,79 @@
+@model List<BuildingManagement.Models.Staff>
+@{
+    ViewData["Title"] = "Staff";
+    var currency = "₹";
+    var totalSalary = Model.Sum(s => s.MonthlySalary);
+    var paid = Model.Sum(s => 0m);
+}
+
+<div class="page-header">
+    <h2>Staff व्यवस्थापन <small class="text-muted fs-6">कर्मचारी, पगार, attendance</small></h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Staff जोडा</a>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-people"></i></div>
+            <div>
+                <div class="stat-label">एकूण Staff</div>
+                <div class="stat-value">@Model.Count</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-currency-rupee"></i></div>
+            <div>
+                <div class="stat-label">Monthly Payroll</div>
+                <div class="stat-value">@currency@totalSalary.ToString("N0")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-calendar-check"></i></div>
+            <div>
+                <div class="stat-label">Salary Sheet</div>
+                <div class="stat-value"><a asp-controller="Salaries" asp-action="Index">पहा →</a></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">Staff यादी</h5>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr><th>नाव</th><th>Role</th><th>Phone</th><th>Salary/माह</th><th>Join Date</th><th>Type</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td><strong>@s.Name</strong></td>
+                            <td>@s.Role</td>
+                            <td>@s.Phone</td>
+                            <td>@currency@s.MonthlySalary.ToString("N0")</td>
+                            <td>@s.JoinDate.ToString("MMM yyyy")</td>
+                            <td>
+                                @if (s.EmploymentType == EmploymentType.FullTime) { <span class="badge badge-active badge-status">Full-time</span> }
+                                else if (s.EmploymentType == EmploymentType.PartTime) { <span class="badge badge-progress badge-status">Part-time</span> }
+                                else { <span class="badge badge-info badge-status">Contract</span> }
+                            </td>
+                            <td>
+                                <a asp-controller="Salaries" asp-action="Index" class="btn btn-sm btn-outline-success">पगार द्या</a>
+                                <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('Staff हटवायचे?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

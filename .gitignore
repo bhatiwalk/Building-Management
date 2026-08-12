@@ -1,0 +1,22 @@
+## .NET build output
+bin/
+obj/
+*.user
+
+## Database (local SQLite — कधीही push करू नको)
+*.db
+*.db-shm
+*.db-wal
+
+## Logs & runtime
+*.log
+run_*.log
+run_pid.txt
+
+## IDE
+.vs/
+.vscode/
+.idea/
+
+## Publish
+publish/

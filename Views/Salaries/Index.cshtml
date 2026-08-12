@@ -1,0 +1,76 @@
+@model List<BuildingManagement.Models.SalarySheet>
+@{
+    ViewData["Title"] = "Salary Sheet";
+    var currency = "₹";
+    DateTime month = ViewBag.Month;
+}
+
+<div class="page-header">
+    <h2>Salary Sheet — @month.ToString("MMMM yyyy")</h2>
+    <div>
+        <form method="get" class="d-inline-flex gap-2">
+            <select name="month" class="form-select" style="width:auto;">
+                @for (int m = 1; m <= 12; m++)
+                {
+                    <option value="@m" selected="@(m == month.Month)">@(new DateTime(2000, m, 1).ToString("MMMM"))</option>
+                }
+            </select>
+            <select name="year" class="form-select" style="width:auto;">
+                @for (int y = DateTime.Today.Year - 2; y <= DateTime.Today.Year; y++)
+                {
+                    <option value="@y" selected="@(y == month.Year)">@y</option>
+                }
+            </select>
+            <button type="submit" class="btn btn-outline-primary">पहा</button>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">@month.ToString("MMMM yyyy") — Salary Sheet</h5>
+        <p class="text-muted">एकूण: @currency@Model.Sum(s => s.BasicSalary).ToString("N0") · दिले: @currency@Model.Where(s => s.Status == BuildingManagement.Models.PaymentStatus.Paid).Sum(s => s.NetPay).ToString("N0") · बाकी: @currency@Model.Where(s => s.Status == BuildingManagement.Models.PaymentStatus.Pending).Sum(s => s.NetPay).ToString("N0")</p>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead><tr><th>Staff</th><th>Basic Salary</th><th>Deductions</th><th>Net Pay</th><th>Date Paid</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                    @foreach (var s in Model)
+                    {
+                        <tr>
+                            <td><strong>@(s.Staff?.Name ?? "—")</strong><br /><small class="text-muted">@s.Staff?.Role</small></td>
+                            <td>@currency@s.BasicSalary.ToString("N0")</td>
+                            <td>
+                                <form asp-action="UpdateDeduction" asp-route-id="@s.Id" method="post" class="d-inline-flex gap-1">
+                                    <input name="deductions" type="number" step="0.01" value="@s.Deductions" style="width:90px;" class="form-control form-control-sm" />
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary">OK</button>
+                                </form>
+                            </td>
+                            <td>@currency@s.NetPay.ToString("N0")</td>
+                            <td>@(s.DatePaid?.ToString("d MMM") ?? "—")</td>
+                            <td>
+                                @if (s.Status == BuildingManagement.Models.PaymentStatus.Paid)
+                                { <span class="badge badge-paid badge-status">✓ दिले</span> }
+                                else { <span class="badge badge-pending badge-status">Pending</span> }
+                            </td>
+                            <td>
+                                @if (s.Status == BuildingManagement.Models.PaymentStatus.Pending)
+                                {
+                                    <form asp-action="MarkPaid" asp-route-id="@s.Id" method="post">
+                                        <button type="submit" class="btn btn-sm btn-outline-success">पगार द्या</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td>एकूण</td><td>@currency@Model.Sum(s => s.BasicSalary).ToString("N0")</td>
+                        <td>@currency@Model.Sum(s => s.Deductions).ToString("N0")</td>
+                        <td>@currency@Model.Sum(s => s.NetPay).ToString("N0")</td><td></td><td></td><td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

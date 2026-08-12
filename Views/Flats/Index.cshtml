@@ -1,0 +1,83 @@
+@model List<BuildingManagement.Models.Flat>
+@{
+    ViewData["Title"] = "Flats";
+    var currency = "₹";
+}
+
+<div class="page-header">
+    <h2>Flats व्यवस्थापन <small class="text-muted fs-6">किरायेदार, भाडे, deposit सर्व माहिती</small></h2>
+    <div>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Flat जोडा</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-door-open"></i></div>
+            <div>
+                <div class="stat-label">एकूण Flats</div>
+                <div class="stat-value">@ViewBag.Total</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-person-check"></i></div>
+            <div>
+                <div class="stat-label">Occupied</div>
+                <div class="stat-value">@ViewBag.Occupied</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-secondary bg-opacity-10 text-secondary"><i class="bi bi-person-x"></i></div>
+            <div>
+                <div class="stat-label">Vacant</div>
+                <div class="stat-value">@ViewBag.Vacant</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">सर्व Flats यादी <span class="text-muted">| Monthly Income @currency@((long)ViewBag.MonthlyIncome).ToString("N0")</span></h5>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Flat No.</th><th>किरायेदार</th><th>Phone</th><th>भाडे/माह</th>
+                        <th>Deposit</th><th>Check-in</th><th>Lease End</th><th>Status</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var f in Model)
+                    {
+                        <tr>
+                            <td><strong>@f.FlatNumber</strong></td>
+                            <td>@(f.TenantName ?? "— रिकामे (Vacant) —")</td>
+                            <td>@(f.Phone ?? "—")</td>
+                            <td>@currency@f.MonthlyRent.ToString("N0")</td>
+                            <td>@currency@f.SecurityDeposit.ToString("N0")</td>
+                            <td>@f.CheckInDate?.ToString("MMM yyyy")</td>
+                            <td>@f.LeaseEndDate?.ToString("MMM yyyy")</td>
+                            <td>
+                                @if (f.Status == FlatStatus.Active) { <span class="badge badge-active badge-status">Active</span> }
+                                else if (f.Status == FlatStatus.Pending) { <span class="badge badge-pending badge-status">Pending</span> }
+                                else { <span class="badge badge-vacant badge-status">Vacant</span> }
+                            </td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@f.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="Delete" asp-route-id="@f.Id" method="post" class="d-inline" onsubmit="return confirm('Flat हटवायचे?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

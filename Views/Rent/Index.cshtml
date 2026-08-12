@@ -1,0 +1,147 @@
+@model BuildingManagement.Models.ViewModels.RentIndexViewModel
+@{
+    ViewData["Title"] = "Rent Collection";
+    var currency = "₹";
+}
+
+<div class="page-header">
+    <h2>Rent Collection <small class="text-muted fs-6">मासिक भाडे जमा करा आणि थकीत बघा</small></h2>
+    <form method="get" class="d-inline-flex gap-2">
+        <select name="month" class="form-select" style="width:auto;">
+            @for (int m = 1; m <= 12; m++)
+            {
+                <option value="@m" selected="@(m == Model.Month.Month)">@(new DateTime(2000, m, 1).ToString("MMMM"))</option>
+            }
+        </select>
+        <select name="year" class="form-select" style="width:auto;">
+            @for (int y = DateTime.Today.Year - 2; y <= DateTime.Today.Year + 1; y++)
+            {
+                <option value="@y" selected="@(y == Model.Month.Year)">@y</option>
+            }
+        </select>
+        <button type="submit" class="btn btn-outline-primary">पहा</button>
+    </form>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-cash-coin"></i></div>
+            <div>
+                <div class="stat-label">जमा केले (@Model.PaidCount of @Model.OccupiedCount flats)</div>
+                <div class="stat-value">@currency@Model.Collected.ToString("N0")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-clock-history"></i></div>
+            <div>
+                <div class="stat-label">Pending</div>
+                <div class="stat-value">@currency@Model.Pending.ToString("N0")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card stat-card">
+            <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-octagon"></i></div>
+            <div>
+                <div class="stat-label">थकीत</div>
+                <div class="stat-value">@currency@Model.Overdue.ToString("N0")</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">@Model.Month.ToString("MMMM yyyy") — भाडे यादी</h5>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr><th>Flat</th><th>किरायेदार</th><th>भाडे</th><th>Status</th><th>Payment Method</th><th>पेड Date</th><th>Receipt</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var p in Model.Payments)
+                    {
+                        <tr>
+                            <td><strong>@p.Flat?.FlatNumber</strong></td>
+                            <td>@p.Flat?.TenantName</td>
+                            <td>@currency@p.Amount.ToString("N0")</td>
+                            <td>
+                                @if (p.Status == RentStatus.Paid)
+                                { <span class="badge badge-paid badge-status">जमा</span> }
+                                else if (p.Status == RentStatus.Overdue)
+                                { <span class="badge badge-overdue badge-status">थकीत</span> }
+                                else
+                                { <span class="badge badge-pending badge-status">Pending</span> }
+                            </td>
+                            <td>@(p.PaidDate.HasValue ? p.PaymentMethod : "—")</td>
+                            <td>@(p.PaidDate?.ToString("dd MMM yyyy") ?? "—")</td>
+                            <td>@(p.TxnId ?? "—")</td>
+                            <td>
+                                @if (p.Status != RentStatus.Paid)
+                                {
+                                    <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#collect-@p.Id">पैसे घ्या</button>
+                                }
+                                else
+                                {
+                                    <form asp-action="MarkPending" asp-route-id="@p.Id" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Pending करा</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                        if (p.Status != RentStatus.Paid)
+                        {
+                            <div class="modal fade" id="collect-@p.Id" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form asp-action="MarkPaid" asp-route-id="@p.Id" method="post">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title">पैसे जमा करा — Flat @p.Flat?.FlatNumber (@p.Flat?.TenantName)</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p>Month: <strong>@p.Month.ToString("MMMM yyyy")</strong> · Amount: <strong>@currency@p.Amount.ToString("N0")</strong></p>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Payment Method</label>
+                                                    <select name="paymentMethod" class="form-select">
+                                                        <option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option>
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Paid Date</label>
+                                                    <input name="paidDate" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label class="form-label">Receipt / Txn No.</label>
+                                                    <input name="txnId" class="form-control" placeholder="किंवा आपोआप तयार होईल" />
+                                                </div>
+                                                <div class="mb-0">
+                                                    <label class="form-label">Notes</label>
+                                                    <input name="notes" class="form-control" />
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">रद्द करा</button>
+                                                <button type="submit" class="btn btn-success">जमा करा</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="fw-bold">
+                        <td colspan="2">एकूण</td>
+                        <td>@currency@(Model.Payments.Sum(p => p.Amount)).ToString("N0")</td>
+                        <td colspan="5"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</div>

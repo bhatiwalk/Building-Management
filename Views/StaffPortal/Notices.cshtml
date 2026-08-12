@@ -1,0 +1,22 @@
+@model List<BuildingManagement.Models.Notice>
+@{
+    ViewData["Title"] = "Notice Board";
+}
+
+<div class="page-header">
+    <h2>Notice Board</h2>
+</div>
+
+@foreach (var n in Model)
+{
+    <div class="card mb-3 @(n.IsPinned ? "border-primary" : "")">
+        <div class="card-body">
+            <h5 class="card-title mb-1">
+                @n.Title
+                @if (n.IsPinned) { <span class="badge badge-info badge-status">Pinned</span> }
+            </h5>
+            <small class="text-muted">@n.PostedAt.ToString("dd MMM yyyy")</small>
+            <p class="mb-0 mt-2" style="white-space: pre-line;">@n.Content</p>
+        </div>
+    </div>
+}
