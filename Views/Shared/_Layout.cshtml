@@ -1,9 +1,9 @@
 ﻿<!DOCTYPE html>
-<html lang="mr">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Building Management</title>
+    <title>@L.T(ViewData["Title"]?.ToString() ?? "Sadguru Building Management") - @L.T("Sadguru Building Management")</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -13,89 +13,106 @@
         <aside class="sidebar">
             <div class="sidebar-brand">
                 <i class="bi bi-buildings"></i>
-                <span>Building<br />Management</span>
+                <span>@L.T("Sadguru Building Management")</span>
             </div>
             <nav class="sidebar-nav">
                 @if (User.IsInRole("Tenant"))
                 {
-                    <div class="nav-section">My Space</div>
+                    <div class="nav-section">@L.T("My Space")</div>
                     <a asp-controller="TenantPortal" asp-action="Index" class="nav-link" aria-current="page">
-                        <i class="bi bi-house-heart"></i> My Dashboard
+                        <i class="bi bi-house-heart"></i> @L.T("My Dashboard")
                     </a>
                 }
                 else if (User.IsInRole("Staff"))
                 {
-                    <div class="nav-section">Main</div>
+                    <div class="nav-section">@L.T("Main")</div>
                     <a asp-controller="StaffPortal" asp-action="Index" class="nav-link" aria-current="page">
-                        <i class="bi bi-person-workspace"></i> My Work
+                        <i class="bi bi-person-workspace"></i> @L.T("My Work")
                     </a>
-                    <div class="nav-section">Modules</div>
+                    <div class="nav-section">@L.T("Modules")</div>
                     <a asp-controller="StaffPortal" asp-action="Complaints" class="nav-link">
-                        <i class="bi bi-exclamation-triangle"></i> तक्रारी
+                        <i class="bi bi-exclamation-triangle"></i> @L.T("Complaints")
                     </a>
                     <a asp-controller="StaffPortal" asp-action="Visitors" class="nav-link">
-                        <i class="bi bi-person-lines-fill"></i> Visitors
+                        <i class="bi bi-person-lines-fill"></i> @L.T("Visitors")
                     </a>
                     <a asp-controller="StaffPortal" asp-action="Notices" class="nav-link">
-                        <i class="bi bi-megaphone"></i> Notice Board
+                        <i class="bi bi-megaphone"></i> @L.T("Notice Board")
                     </a>
                 }
                 else
                 {
-                    <div class="nav-section">Main</div>
-                <a asp-controller="Dashboard" asp-action="Index" class="nav-link" aria-current="page">
-                    <i class="bi bi-speedometer2"></i> Dashboard
-                </a>
-                <div class="nav-section">Modules</div>
-                <a asp-controller="Flats" asp-action="Index" class="nav-link">
-                    <i class="bi bi-door-open"></i> Flats
-                </a>
-                <a asp-controller="Rent" asp-action="Index" class="nav-link">
-                    <i class="bi bi-cash-coin"></i> Rent Collection
-                </a>
-                <a asp-controller="Staff" asp-action="Index" class="nav-link">
-                    <i class="bi bi-people"></i> Staff
-                </a>
-                <a asp-controller="Water" asp-action="Index" class="nav-link">
-                    <i class="bi bi-droplet-half"></i> पाणी / Water
-                </a>
-                <a asp-controller="Complaints" asp-action="Index" class="nav-link">
-                    <i class="bi bi-exclamation-triangle"></i> Complaints
-                </a>
-                <a asp-controller="Expenses" asp-action="Index" class="nav-link">
-                    <i class="bi bi-cash-stack"></i> खर्च / Expenses
-                </a>
-                <a asp-controller="Parking" asp-action="Index" class="nav-link">
-                    <i class="bi bi-p-square"></i> Parking
-                </a>
-                <a asp-controller="Visitors" asp-action="Index" class="nav-link">
-                    <i class="bi bi-person-lines-fill"></i> Visitors
-                </a>
-                <a asp-controller="Vendors" asp-action="Index" class="nav-link">
-                    <i class="bi bi-shop"></i> Vendors
-                </a>
-                <a asp-controller="Notices" asp-action="Index" class="nav-link">
-                    <i class="bi bi-megaphone"></i> Notice Board
-                </a>
-                <div class="nav-section">Reports</div>
-                <a asp-controller="Reports" asp-action="Index" class="nav-link">
-                    <i class="bi bi-graph-up"></i> Monthly Report
-                </a>
+                    <div class="nav-section">@L.T("Main")</div>
+                    <a asp-controller="Dashboard" asp-action="Index" class="nav-link" aria-current="page">
+                        <i class="bi bi-speedometer2"></i> @L.T("Dashboard")
+                    </a>
+                    <div class="nav-section">@L.T("Modules")</div>
+                    <a asp-controller="Flats" asp-action="Index" class="nav-link">
+                        <i class="bi bi-door-open"></i> @L.T("Flats")
+                    </a>
+                    <a asp-controller="Rent" asp-action="Index" class="nav-link">
+                        <i class="bi bi-cash-coin"></i> @L.T("Rent Collection")
+                    </a>
+                    <a asp-controller="Staff" asp-action="Index" class="nav-link">
+                        <i class="bi bi-people"></i> @L.T("Staff")
+                    </a>
+                    <a asp-controller="Water" asp-action="Index" class="nav-link">
+                        <i class="bi bi-droplet-half"></i> @L.T("Water")
+                    </a>
+                    <a asp-controller="Complaints" asp-action="Index" class="nav-link">
+                        <i class="bi bi-exclamation-triangle"></i> @L.T("Complaints")
+                    </a>
+                    <a asp-controller="Expenses" asp-action="Index" class="nav-link">
+                        <i class="bi bi-cash-stack"></i> @L.T("Expenses")
+                    </a>
+                    <a asp-controller="Parking" asp-action="Index" class="nav-link">
+                        <i class="bi bi-p-square"></i> @L.T("Parking")
+                    </a>
+                    <a asp-controller="Visitors" asp-action="Index" class="nav-link">
+                        <i class="bi bi-person-lines-fill"></i> @L.T("Visitors")
+                    </a>
+                    <a asp-controller="Vendors" asp-action="Index" class="nav-link">
+                        <i class="bi bi-shop"></i> @L.T("Vendors")
+                    </a>
+                    <a asp-controller="Notices" asp-action="Index" class="nav-link">
+                        <i class="bi bi-megaphone"></i> @L.T("Notice Board")
+                    </a>
+                    <div class="nav-section">@L.T("Reports")</div>
+                    <a asp-controller="Reports" asp-action="Index" class="nav-link">
+                        <i class="bi bi-graph-up"></i> @L.T("Monthly Report")
+                    </a>
                 }
             </nav>
             <div class="sidebar-footer">
-                <span>Demo Version 1.0</span>
+                <span>@L.T("Demo Version 1.0")</span>
             </div>
         </aside>
         <div class="app-main">
             <header class="topbar">
-                <div class="topbar-title">Building Management</div>
+                <div class="topbar-title">@L.T("Sadguru Building Management")</div>
                 <div class="topbar-user">
+                    <div class="dropdown me-2">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-translate"></i> @L.T("Language")
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" asp-controller="Language" asp-action="Set" asp-route-lang="en" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">
+                                    English
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item" asp-controller="Language" asp-action="Set" asp-route-lang="mr" asp-route-returnUrl="@(Context.Request.Path + Context.Request.QueryString)">
+                                    मराठी
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
                     @if (User.Identity!.IsAuthenticated)
                     {
                         <span class="me-2"><i class="bi bi-person-circle"></i> @User.Identity.Name</span>
                         <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                            <button type="submit" class="btn btn-sm btn-outline-danger">Logout</button>
+                            <button type="submit" class="btn btn-sm btn-outline-danger">@L.T("Logout")</button>
                         </form>
                     }
                 </div>
@@ -104,7 +121,7 @@
                 @RenderBody()
             </main>
             <footer class="app-footer">
-                &copy; 2025 Building Management — Demo Version 1.0
+                &copy; 2025 @L.T("Sadguru Building Management") — @L.T("Developed by Microkernel IT Services")
             </footer>
         </div>
     </div>

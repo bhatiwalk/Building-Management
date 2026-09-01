@@ -6,7 +6,7 @@
 }
 
 <div class="page-header">
-    <h2>Dashboard — <span class="text-muted">स्वागत! आजची माहिती एका नजरेत</span></h2>
+    <h2>@L.T("Dashboard") — <span class="text-muted">@L.T("Welcome! Today's info at a glance")</span></h2>
 </div>
 
 <div class="row g-3 mb-3">
@@ -14,9 +14,9 @@
         <div class="card stat-card">
             <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-door-open"></i></div>
             <div>
-                <div class="stat-label">एकूण Flats</div>
+                <div class="stat-label">@L.T("Total Flats")</div>
                 <div class="stat-value">@Model.TotalFlats</div>
-                <div class="stat-sub">@Model.OccupiedFlats occupied · @Model.VacantFlats vacant</div>
+                <div class="stat-sub">@Model.OccupiedFlats @L.T("occupied") · @Model.VacantFlats @L.T("vacant")</div>
             </div>
         </div>
     </div>
@@ -24,9 +24,9 @@
         <div class="card stat-card">
             <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-cash-coin"></i></div>
             <div>
-                <div class="stat-label">भाडे जमा (@monthName)</div>
+                <div class="stat-label">@L.T("Rent Collected") (@monthName)</div>
                 <div class="stat-value">@currency@Model.TotalRentCollected.ToString("N0")</div>
-                <div class="stat-sub">@Model.FlatsPaidCount of @Model.OccupiedFlats flats paid</div>
+                <div class="stat-sub">@Model.FlatsPaidCount @L.T("of") @Model.OccupiedFlats @L.T("flats paid")</div>
             </div>
         </div>
     </div>
@@ -34,9 +34,9 @@
         <div class="card stat-card">
             <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-octagon"></i></div>
             <div>
-                <div class="stat-label">थकीत भाडे</div>
+                <div class="stat-label">@L.T("Overdue Rent")</div>
                 <div class="stat-value">@currency@Model.OverdueRent.ToString("N0")</div>
-                <div class="stat-sub">@Model.OverdueCount flats overdue</div>
+                <div class="stat-sub">@Model.OverdueCount @L.T("flats overdue")</div>
             </div>
         </div>
     </div>
@@ -44,9 +44,9 @@
         <div class="card stat-card">
             <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-people"></i></div>
             <div>
-                <div class="stat-label">Staff</div>
+                <div class="stat-label">@L.T("Staff")</div>
                 <div class="stat-value">@Model.StaffCount</div>
-                <div class="stat-sub">full-time & part-time</div>
+                <div class="stat-sub">@L.T("full-time & part-time")</div>
             </div>
         </div>
     </div>
@@ -57,9 +57,9 @@
         <div class="card stat-card">
             <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-droplet-half"></i></div>
             <div>
-                <div class="stat-label">Water खर्च</div>
+                <div class="stat-label">@L.T("Water Expense")</div>
                 <div class="stat-value">@currency@Model.WaterExpense.ToString("N0")</div>
-                <div class="stat-sub">@Model.TankerCount tankers this month</div>
+                <div class="stat-sub">@Model.TankerCount @L.T("tankers this month")</div>
             </div>
         </div>
     </div>
@@ -67,9 +67,9 @@
         <div class="card stat-card">
             <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-triangle"></i></div>
             <div>
-                <div class="stat-label">Complaints</div>
+                <div class="stat-label">@L.T("Complaints")</div>
                 <div class="stat-value">@(Model.OpenComplaints + Model.InProgressComplaints)</div>
-                <div class="stat-sub">@Model.OpenComplaints open · @Model.InProgressComplaints in progress</div>
+                <div class="stat-sub">@Model.OpenComplaints @L.T("open") · @Model.InProgressComplaints @L.T("in progress")</div>
             </div>
         </div>
     </div>
@@ -77,9 +77,9 @@
         <div class="card stat-card">
             <div class="stat-icon bg-secondary bg-opacity-10 text-secondary"><i class="bi bi-piggy-bank"></i></div>
             <div>
-                <div class="stat-label">Total Deposit</div>
+                <div class="stat-label">@L.T("Total Deposit")</div>
                 <div class="stat-value">@currency@Model.TotalDeposit.ToString("N0")</div>
-                <div class="stat-sub">@Model.OccupiedFlats tenants</div>
+                <div class="stat-sub">@Model.OccupiedFlats @L.T("tenants")</div>
             </div>
         </div>
     </div>
@@ -87,9 +87,9 @@
         <div class="card stat-card">
             <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-graph-up-arrow"></i></div>
             <div>
-                <div class="stat-label">Net Income</div>
+                <div class="stat-label">@L.T("Net Income")</div>
                 <div class="stat-value">@currency@Model.NetIncome.ToString("N0")</div>
-                <div class="stat-sub">after all expenses</div>
+                <div class="stat-sub">@L.T("after all expenses")</div>
             </div>
         </div>
     </div>
@@ -100,13 +100,13 @@
         <div class="card">
             <div class="card-body">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h5 class="card-title">@monthName — Rent Status</h5>
-                    <span class="badge badge-info">या महिन्याचे भाडे</span>
+                    <h5 class="card-title">@monthName — @L.T("Rent Status")</h5>
+                    <span class="badge badge-info">@L.T("This month's rent")</span>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover">
                         <thead>
-                            <tr><th>Flat</th><th>किरायेदार</th><th>भाडे</th><th>Status</th></tr>
+                            <tr><th>@L.T("Flat")</th><th>@L.T("Tenant")</th><th>@L.T("Rent")</th><th>@L.T("Status")</th></tr>
                         </thead>
                         <tbody>
                             @foreach (var flat in Model.Flats.Where(f => f.Status != FlatStatus.Vacant))
@@ -118,11 +118,11 @@
                                     <td>
                                         @if (flat.Status == FlatStatus.Active)
                                         {
-                                            <span class="badge badge-paid badge-status">जमा</span>
+                                            <span class="badge badge-paid badge-status">@L.T("Paid")</span>
                                         }
                                         else
                                         {
-                                            <span class="badge badge-pending badge-status">Pending</span>
+                                            <span class="badge badge-pending badge-status">@L.T("Pending")</span>
                                         }
                                     </td>
                                 </tr>
@@ -136,25 +136,25 @@
     <div class="col-lg-5">
         <div class="card">
             <div class="card-body">
-                <h5 class="card-title mb-3">Recent Complaints</h5>
+                <h5 class="card-title mb-3">@L.T("Recent Complaints")</h5>
                 @foreach (var c in Model.RecentComplaints)
                 {
                     <div class="d-flex justify-content-between align-items-start border-bottom py-2">
                         <div>
-                            <strong>@c.Category — Flat @c.FlatNumber</strong><br />
+                            <strong>@c.Category — @L.T("Flat") @c.FlatNumber</strong><br />
                             <small class="text-muted">@c.TenantName · @c.CreatedAt.ToString("dd MMM")</small>
                         </div>
                         @if (c.Status == ComplaintStatus.Open)
                         {
-                            <span class="badge badge-open badge-status">Open</span>
+                            <span class="badge badge-open badge-status">@L.T("Open")</span>
                         }
                         else if (c.Status == ComplaintStatus.InProgress)
                         {
-                            <span class="badge badge-progress badge-status">Progress</span>
+                            <span class="badge badge-progress badge-status">@L.T("Progress")</span>
                         }
                         else
                         {
-                            <span class="badge badge-closed badge-status">Closed</span>
+                            <span class="badge badge-closed badge-status">@L.T("Closed")</span>
                         }
                     </div>
                 }

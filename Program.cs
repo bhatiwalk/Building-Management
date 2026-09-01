@@ -1,3 +1,4 @@
+using System.Globalization;
 using BuildingManagement.Data;
 using BuildingManagement.Models;
 using Microsoft.AspNetCore.Identity;
@@ -47,6 +48,14 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseStaticFiles();
+
+app.Use(async (context, next) =>
+{
+    var lang = context.Request.Cookies["lang"];
+    var culture = lang == "mr" ? "mr-IN" : "en-US";
+    CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo(culture);
+    await next();
+});
 
 app.UseRouting();
 

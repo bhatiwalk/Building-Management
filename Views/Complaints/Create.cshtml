@@ -1,11 +1,11 @@
 @model BuildingManagement.Models.Complaint
 @{
-    ViewData["Title"] = "तक्रार नोंदवा";
+    ViewData["Title"] = "Register Complaint";
 }
 
 <div class="page-header">
-    <h2>तक्रार नोंदवा</h2>
-    <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+    <h2>@L.T("Register Complaint")</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">@L.T("Back")</a>
 </div>
 
 <div class="card p-4" style="max-width: 640px;">
@@ -13,34 +13,34 @@
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
         <div class="row g-3">
             <div class="col-md-6">
-                <label asp-for="FlatNumber" class="form-label">Flat Number</label>
+                <label asp-for="FlatNumber" class="form-label">@L.T("Flat Number")</label>
                 <input asp-for="FlatNumber" class="form-control" />
                 <span asp-validation-for="FlatNumber" class="text-danger"></span>
             </div>
             <div class="col-md-6">
-                <label asp-for="TenantName" class="form-label">किरायेदार नाव</label>
+                <label asp-for="TenantName" class="form-label">@L.T("Tenant Name")</label>
                 <input asp-for="TenantName" class="form-control" />
             </div>
             <div class="col-md-6">
-                <label asp-for="Category" class="form-label">Category</label>
+                <label asp-for="Category" class="form-label">@L.T("Category")</label>
                 <select asp-for="Category" class="form-select">
                     <option>Plumbing</option><option>Electrical</option><option>Lift</option><option>Parking</option>
                     <option>Noise</option><option>Internet</option><option>Other</option>
                 </select>
             </div>
             <div class="col-md-6">
-                <label asp-for="Priority" class="form-label">Priority</label>
+                <label asp-for="Priority" class="form-label">@L.T("Priority")</label>
                 <select asp-for="Priority" class="form-select" asp-items="Html.GetEnumSelectList<BuildingManagement.Models.ComplaintPriority>()"></select>
             </div>
             <div class="col-12">
-                <label asp-for="Description" class="form-label">तक्रार विवरण</label>
+                <label asp-for="Description" class="form-label">@L.T("Complaint Description")</label>
                 <textarea asp-for="Description" class="form-control" rows="4"></textarea>
                 <span asp-validation-for="Description" class="text-danger"></span>
             </div>
         </div>
         <div class="mt-3 d-flex justify-content-end gap-2">
-            <a asp-action="Index" class="btn btn-outline-secondary">रद्द करा</a>
-            <button type="submit" class="btn btn-primary">नोंदवा</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">@L.T("Cancel")</a>
+            <button type="submit" class="btn btn-primary">@L.T("Register")</button>
         </div>
     </form>
 </div>

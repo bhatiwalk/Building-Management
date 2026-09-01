@@ -1,11 +1,11 @@
 @model BuildingManagement.Models.Notice
 @{
-    ViewData["Title"] = "Notice जोडा";
+    ViewData["Title"] = "Add Notice";
 }
 
 <div class="page-header">
-    <h2>नवीन Notice</h2>
-    <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+    <h2>@L.T("New Notice")</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">@L.T("Back")</a>
 </div>
 
 <div class="card p-4" style="max-width: 640px;">
@@ -13,23 +13,23 @@
         <div asp-validation-summary="ModelOnly" class="text-danger"></div>
         <div class="row g-3">
             <div class="col-12">
-                <label asp-for="Title" class="form-label">शीर्षक</label>
+                <label asp-for="Title" class="form-label">@L.T("Title")</label>
                 <input asp-for="Title" class="form-control" />
                 <span asp-validation-for="Title" class="text-danger"></span>
             </div>
             <div class="col-12">
-                <label asp-for="Content" class="form-label">मजकूर</label>
+                <label asp-for="Content" class="form-label">@L.T("Content")</label>
                 <textarea asp-for="Content" class="form-control" rows="5"></textarea>
                 <span asp-validation-for="Content" class="text-danger"></span>
             </div>
             <div class="col-12 form-check">
                 <input asp-for="IsPinned" class="form-check-input" />
-                <label asp-for="IsPinned" class="form-check-label">Pinned (वर ठेवा)</label>
+                <label asp-for="IsPinned" class="form-check-label">@L.T("Pinned (keep on top)")</label>
             </div>
         </div>
         <div class="mt-3 d-flex justify-content-end gap-2">
-            <a asp-action="Index" class="btn btn-outline-secondary">रद्द करा</a>
-            <button type="submit" class="btn btn-primary">Save करा</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">@L.T("Cancel")</a>
+            <button type="submit" class="btn btn-primary">@L.T("Save")</button>
         </div>
     </form>
 </div>

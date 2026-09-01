@@ -1,13 +1,13 @@
 @model List<BuildingManagement.Models.Expense>
 @{
-    ViewData["Title"] = "खर्च / Expenses";
+    ViewData["Title"] = "Expenses";
     var currency = "₹";
     DateTime month = ViewBag.Month;
     var grouped = (Dictionary<BuildingManagement.Models.ExpenseCategory, decimal>)ViewBag.Grouped;
 }
 
 <div class="page-header">
-    <h2>खर्च नोंद <small class="text-muted fs-6">इमारतीचे सर्व खर्च</small></h2>
+    <h2>@L.T("Expense Entry") <small class="text-muted fs-6">@L.T("All building expenses")</small></h2>
     <div>
         <form method="get" class="d-inline-flex gap-2">
             <select name="month" class="form-select" style="width:auto;">
@@ -22,16 +22,16 @@
                     <option value="@y" selected="@(y == month.Year)">@y</option>
                 }
             </select>
-            <button type="submit" class="btn btn-outline-primary">पहा</button>
+            <button type="submit" class="btn btn-outline-primary">@L.T("View")</button>
         </form>
-        <a asp-action="Create" class="btn btn-primary ms-2"><i class="bi bi-plus-lg"></i> खर्च जोडा</a>
+        <a asp-action="Create" class="btn btn-primary ms-2"><i class="bi bi-plus-lg"></i> @L.T("Add Expense")</a>
     </div>
 </div>
 
 <div class="row g-3 mb-3">
     <div class="col-md-3">
         <div class="card stat-card"><div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-cash-stack"></i></div>
-            <div><div class="stat-label">एकूण खर्च (@month.ToString("MMM"))</div><div class="stat-value">@currency@ViewBag.Total.ToString("N0")</div></div></div>
+            <div><div class="stat-label">@L.T("Total Expense") (@month.ToString("MMM"))</div><div class="stat-value">@currency@ViewBag.Total.ToString("N0")</div></div></div>
     </div>
     @foreach (var g in grouped)
     {
@@ -46,14 +46,14 @@
 
 <div class="card">
     <div class="card-body">
-        <h5 class="card-title mb-3">@month.ToString("MMMM yyyy") — खर्च यादी</h5>
+        <h5 class="card-title mb-3">@month.ToString("MMMM yyyy") — @L.T("Expense List")</h5>
         <div class="table-responsive">
             <table class="table table-hover">
-                <thead><tr><th>दिनांक</th><th>Category</th><th>विवरण</th><th>रक्कम</th><th>Bill</th><th>Action</th></tr></thead>
+                <thead><tr><th>@L.T("Date")</th><th>@L.T("Category")</th><th>@L.T("Description")</th><th>@L.T("Amount")</th><th>@L.T("Bill")</th><th>@L.T("Action")</th></tr></thead>
                 <tbody>
                     @if (Model.Count == 0)
                     {
-                        <tr><td colspan="6" class="text-center text-muted">या महिन्यात खर्च नाही.</td></tr>
+                        <tr><td colspan="6" class="text-center text-muted">@L.T("No expenses this month.")</td></tr>
                     }
                     @foreach (var e in Model)
                     {
@@ -69,7 +69,7 @@
                                 </form>
                             </td>
                             <td>
-                                <form asp-action="Delete" asp-route-id="@e.Id" method="post" onsubmit="return confirm('खर्च हटवायचा?');">
+                                <form asp-action="Delete" asp-route-id="@e.Id" method="post" onsubmit="return confirm('@L.T("Delete this expense?")');">
                                     <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>
@@ -79,7 +79,7 @@
                 @if (Model.Count > 0)
                 {
                     <tfoot>
-                        <tr class="fw-bold"><td colspan="3">Sub-total</td><td>@currency@ViewBag.Total.ToString("N0")</td><td></td><td></td></tr>
+                        <tr class="fw-bold"><td colspan="3">@L.T("Sub-total")</td><td>@currency@ViewBag.Total.ToString("N0")</td><td></td><td></td></tr>
                     </tfoot>
                 }
             </table>

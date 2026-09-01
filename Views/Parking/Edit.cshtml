@@ -1,11 +1,11 @@
 @model BuildingManagement.Models.ParkingSlot
 @{
-    ViewData["Title"] = "Parking Slot Edit करा";
+    ViewData["Title"] = "Edit Parking Slot";
 }
 
 <div class="page-header">
-    <h2>Parking Slot Edit — @Model.SlotNumber</h2>
-    <a asp-action="Index" class="btn btn-outline-secondary">Back</a>
+    <h2>@L.T("Parking Slot Edit") — @Model.SlotNumber</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">@L.T("Back")</a>
 </div>
 
 <div class="card p-4" style="max-width: 640px;">
@@ -18,12 +18,12 @@
         <div class="col-md-6"><label asp-for="VehicleNumber" class="form-label"></label><input asp-for="VehicleNumber" class="form-control" /></div>
         <div class="col-md-6"><label asp-for="OwnerName" class="form-label"></label><input asp-for="OwnerName" class="form-control" /></div>
         <div class="col-md-6"><label asp-for="FlatNumber" class="form-label"></label><input asp-for="FlatNumber" class="form-control" /></div>
-        <div class="col-md-6"><label asp-for="MonthlyCharge" class="form-label">Monthly Charge (₹)</label><input asp-for="MonthlyCharge" class="form-control" type="number" step="0.01" /></div>
+        <div class="col-md-6"><label asp-for="MonthlyCharge" class="form-label">@L.T("Monthly Charge (₹)")</label><input asp-for="MonthlyCharge" class="form-control" type="number" step="0.01" /></div>
         <div class="col-md-6"><label asp-for="AllocatedDate" class="form-label"></label><input asp-for="AllocatedDate" class="form-control" type="date" /></div>
     </div>
     <div class="mt-3 d-flex justify-content-end gap-2">
-        <a asp-action="Index" class="btn btn-outline-secondary">रद्द करा</a>
-        <button type="submit" class="btn btn-primary">Save करा</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">@L.T("Cancel")</a>
+        <button type="submit" class="btn btn-primary">@L.T("Save")</button>
     </div>
 </form>
 </div>

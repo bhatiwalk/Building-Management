@@ -1,39 +1,39 @@
 @model List<BuildingManagement.Models.Complaint>
 @{
-    ViewData["Title"] = "तक्रारी";
+    ViewData["Title"] = "Complaints";
 }
 
 <div class="page-header">
-    <h2>तक्रारी <small class="text-muted fs-6">रहिवाशांच्या तक्रारी</small></h2>
+    <h2>@L.T("Complaints") <small class="text-muted fs-6">@L.T("Residents' complaints")</small></h2>
 </div>
 
 <div class="row g-3 mb-3">
     <div class="col-md-4"><div class="card stat-card"><div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-circle"></i></div>
-        <div><div class="stat-label">Open</div><div class="stat-value">@ViewBag.Open</div></div></div></div>
+        <div><div class="stat-label">@L.T("Open")</div><div class="stat-value">@ViewBag.Open</div></div></div></div>
     <div class="col-md-4"><div class="card stat-card"><div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-arrow-repeat"></i></div>
-        <div><div class="stat-label">In Progress</div><div class="stat-value">@ViewBag.InProgress</div></div></div></div>
+        <div><div class="stat-label">@L.T("In Progress")</div><div class="stat-value">@ViewBag.InProgress</div></div></div></div>
     <div class="col-md-4"><div class="card stat-card"><div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-check-circle"></i></div>
-        <div><div class="stat-label">Closed</div><div class="stat-value">@ViewBag.Closed</div></div></div></div>
+        <div><div class="stat-label">@L.T("Closed")</div><div class="stat-value">@ViewBag.Closed</div></div></div></div>
 </div>
 
 <div class="card">
     <div class="card-body">
-        <h5 class="card-title mb-3">तक्रार यादी</h5>
+        <h5 class="card-title mb-3">@L.T("Complaint List")</h5>
         @foreach (var c in Model)
         {
             <div class="border rounded p-3 mb-3">
                 <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
                     <div>
-                        <strong>@c.Category — Flat @c.FlatNumber</strong>
+                        <strong>@c.Category — @L.T("Flat") @c.FlatNumber</strong>
                         <div><small class="text-muted">@c.TenantName &nbsp;|&nbsp; @c.CreatedAt.ToString("dd MMM yyyy")</small></div>
                     </div>
                     <div class="d-flex gap-2 align-items-center">
-                        @if (c.Priority == ComplaintPriority.High) { <span class="text-danger">🔴 High</span> }
-                        else if (c.Priority == ComplaintPriority.Medium) { <span class="text-warning">🟡 Medium</span> }
-                        else { <span class="text-success">🟢 Low</span> }
-                        @if (c.Status == ComplaintStatus.Open) { <span class="badge badge-open badge-status">Open</span> }
-                        else if (c.Status == ComplaintStatus.InProgress) { <span class="badge badge-progress badge-status">In Progress</span> }
-                        else { <span class="badge badge-closed badge-status">Closed ✓</span> }
+                        @if (c.Priority == ComplaintPriority.High) { <span class="text-danger">🔴 @L.T("High")</span> }
+                        else if (c.Priority == ComplaintPriority.Medium) { <span class="text-warning">🟡 @L.T("Medium")</span> }
+                        else { <span class="text-success">🟢 @L.T("Low")</span> }
+                        @if (c.Status == ComplaintStatus.Open) { <span class="badge badge-open badge-status">@L.T("Open")</span> }
+                        else if (c.Status == ComplaintStatus.InProgress) { <span class="badge badge-progress badge-status">@L.T("In Progress")</span> }
+                        else { <span class="badge badge-closed badge-status">@L.T("Closed ✓")</span> }
                     </div>
                 </div>
                 <p class="mb-2 mt-2">@c.Description</p>
@@ -42,14 +42,14 @@
                     {
                         <form asp-action="UpdateComplaint" asp-route-id="@c.Id" method="post">
                             <input type="hidden" name="status" value="InProgress" />
-                            <button type="submit" class="btn btn-sm btn-outline-primary">सुरू करा (In Progress)</button>
+                            <button type="submit" class="btn btn-sm btn-outline-primary">@L.T("Start (In Progress)")</button>
                         </form>
                     }
                     @if (c.Status != ComplaintStatus.Closed)
                     {
                         <form asp-action="UpdateComplaint" asp-route-id="@c.Id" method="post">
                             <input type="hidden" name="status" value="Closed" />
-                            <button type="submit" class="btn btn-sm btn-outline-success">दुरुस्त झाला (Closed)</button>
+                            <button type="submit" class="btn btn-sm btn-outline-success">@L.T("Fixed (Closed)")</button>
                         </form>
                     }
                 </div>

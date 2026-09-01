@@ -5,7 +5,7 @@
 }
 
 <div class="page-header">
-    <h2>Rent Collection <small class="text-muted fs-6">मासिक भाडे जमा करा आणि थकीत बघा</small></h2>
+    <h2>@L.T("Rent Collection") <small class="text-muted fs-6">@L.T("Collect monthly rent and view dues")</small></h2>
     <form method="get" class="d-inline-flex gap-2">
         <select name="month" class="form-select" style="width:auto;">
             @for (int m = 1; m <= 12; m++)
@@ -19,7 +19,7 @@
                 <option value="@y" selected="@(y == Model.Month.Year)">@y</option>
             }
         </select>
-        <button type="submit" class="btn btn-outline-primary">पहा</button>
+        <button type="submit" class="btn btn-outline-primary">@L.T("View")</button>
     </form>
 </div>
 
@@ -28,7 +28,7 @@
         <div class="card stat-card">
             <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-cash-coin"></i></div>
             <div>
-                <div class="stat-label">जमा केले (@Model.PaidCount of @Model.OccupiedCount flats)</div>
+                <div class="stat-label">@L.T("Collected") (@Model.PaidCount @L.T("of") @Model.OccupiedCount @L.T("flats paid"))</div>
                 <div class="stat-value">@currency@Model.Collected.ToString("N0")</div>
             </div>
         </div>
@@ -37,7 +37,7 @@
         <div class="card stat-card">
             <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-clock-history"></i></div>
             <div>
-                <div class="stat-label">Pending</div>
+                <div class="stat-label">@L.T("Pending")</div>
                 <div class="stat-value">@currency@Model.Pending.ToString("N0")</div>
             </div>
         </div>
@@ -46,7 +46,7 @@
         <div class="card stat-card">
             <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-octagon"></i></div>
             <div>
-                <div class="stat-label">थकीत</div>
+                <div class="stat-label">@L.T("Overdue")</div>
                 <div class="stat-value">@currency@Model.Overdue.ToString("N0")</div>
             </div>
         </div>
@@ -55,11 +55,11 @@
 
 <div class="card">
     <div class="card-body">
-        <h5 class="card-title mb-3">@Model.Month.ToString("MMMM yyyy") — भाडे यादी</h5>
+        <h5 class="card-title mb-3">@Model.Month.ToString("MMMM yyyy") — @L.T("Rent List")</h5>
         <div class="table-responsive">
             <table class="table table-hover">
                 <thead>
-                    <tr><th>Flat</th><th>किरायेदार</th><th>भाडे</th><th>Status</th><th>Payment Method</th><th>पेड Date</th><th>Receipt</th><th>Action</th></tr>
+                    <tr><th>@L.T("Flat")</th><th>@L.T("Tenant")</th><th>@L.T("Rent")</th><th>@L.T("Status")</th><th>@L.T("Payment Method")</th><th>@L.T("Paid Date")</th><th>@L.T("Receipt")</th><th>@L.T("Action")</th></tr>
                 </thead>
                 <tbody>
                     @foreach (var p in Model.Payments)
@@ -70,11 +70,11 @@
                             <td>@currency@p.Amount.ToString("N0")</td>
                             <td>
                                 @if (p.Status == RentStatus.Paid)
-                                { <span class="badge badge-paid badge-status">जमा</span> }
+                                { <span class="badge badge-paid badge-status">@L.T("Paid")</span> }
                                 else if (p.Status == RentStatus.Overdue)
-                                { <span class="badge badge-overdue badge-status">थकीत</span> }
+                                { <span class="badge badge-overdue badge-status">@L.T("Overdue")</span> }
                                 else
-                                { <span class="badge badge-pending badge-status">Pending</span> }
+                                { <span class="badge badge-pending badge-status">@L.T("Pending")</span> }
                             </td>
                             <td>@(p.PaidDate.HasValue ? p.PaymentMethod : "—")</td>
                             <td>@(p.PaidDate?.ToString("dd MMM yyyy") ?? "—")</td>
@@ -82,12 +82,12 @@
                             <td>
                                 @if (p.Status != RentStatus.Paid)
                                 {
-                                    <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#collect-@p.Id">पैसे घ्या</button>
+                                    <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#collect-@p.Id">@L.T("Collect")</button>
                                 }
                                 else
                                 {
                                     <form asp-action="MarkPending" asp-route-id="@p.Id" method="post" class="d-inline">
-                                        <button type="submit" class="btn btn-sm btn-outline-secondary">Pending करा</button>
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary">@L.T("Mark Pending")</button>
                                     </form>
                                 }
                             </td>
@@ -99,33 +99,33 @@
                                     <div class="modal-content">
                                         <form asp-action="MarkPaid" asp-route-id="@p.Id" method="post">
                                             <div class="modal-header">
-                                                <h5 class="modal-title">पैसे जमा करा — Flat @p.Flat?.FlatNumber (@p.Flat?.TenantName)</h5>
+                                                <h5 class="modal-title">@L.T("Collect Payment") — @L.T("Flat") @p.Flat?.FlatNumber (@p.Flat?.TenantName)</h5>
                                                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                                             </div>
                                             <div class="modal-body">
-                                                <p>Month: <strong>@p.Month.ToString("MMMM yyyy")</strong> · Amount: <strong>@currency@p.Amount.ToString("N0")</strong></p>
+                                                <p>@L.T("Month:") <strong>@p.Month.ToString("MMMM yyyy")</strong> · @L.T("Amount:") <strong>@currency@p.Amount.ToString("N0")</strong></p>
                                                 <div class="mb-3">
-                                                    <label class="form-label">Payment Method</label>
+                                                    <label class="form-label">@L.T("Payment Method")</label>
                                                     <select name="paymentMethod" class="form-select">
                                                         <option>Cash</option><option>UPI</option><option>Bank Transfer</option><option>Cheque</option>
                                                     </select>
                                                 </div>
                                                 <div class="mb-3">
-                                                    <label class="form-label">Paid Date</label>
+                                                    <label class="form-label">@L.T("Paid Date")</label>
                                                     <input name="paidDate" type="date" class="form-control" value="@DateTime.Today.ToString("yyyy-MM-dd")" />
                                                 </div>
                                                 <div class="mb-3">
-                                                    <label class="form-label">Receipt / Txn No.</label>
-                                                    <input name="txnId" class="form-control" placeholder="किंवा आपोआप तयार होईल" />
+                                                    <label class="form-label">@L.T("Receipt / Txn No.")</label>
+                                                    <input name="txnId" class="form-control" placeholder="@L.T("or auto-generated")" />
                                                 </div>
                                                 <div class="mb-0">
-                                                    <label class="form-label">Notes</label>
+                                                    <label class="form-label">@L.T("Notes")</label>
                                                     <input name="notes" class="form-control" />
                                                 </div>
                                             </div>
                                             <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">रद्द करा</button>
-                                                <button type="submit" class="btn btn-success">जमा करा</button>
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">@L.T("Cancel")</button>
+                                                <button type="submit" class="btn btn-success">@L.T("Submit")</button>
                                             </div>
                                         </form>
                                     </div>
@@ -136,7 +136,7 @@
                 </tbody>
                 <tfoot>
                     <tr class="fw-bold">
-                        <td colspan="2">एकूण</td>
+                        <td colspan="2">@L.T("Total")</td>
                         <td>@currency@(Model.Payments.Sum(p => p.Amount)).ToString("N0")</td>
                         <td colspan="5"></td>
                     </tr>

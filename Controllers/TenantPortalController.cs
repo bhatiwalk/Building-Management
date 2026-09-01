@@ -60,6 +60,38 @@ public class TenantPortalController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
+    public async Task<IActionResult> PayMyRent(string paymentMethod, DateTime? paidDate, string? txnId)
+    {
+        var flatNumber = await GetMyFlatNumber();
+        var myFlat = await _db.Flats.FirstOrDefaultAsync(f => f.FlatNumber == flatNumber);
+        if (myFlat == null) return NotFound();
+
+        var month = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+        var payment = await _db.RentPayments
+            .FirstOrDefaultAsync(r => r.FlatId == myFlat.Id && r.Month == month);
+
+        if (payment == null)
+        {
+            payment = new RentPayment
+            {
+                FlatId = myFlat.Id,
+                Month = month,
+                Amount = myFlat.MonthlyRent
+            };
+            _db.RentPayments.Add(payment);
+        }
+
+        payment.Status = RentStatus.Paid;
+        payment.PaymentMethod = string.IsNullOrWhiteSpace(paymentMethod) ? "UPI" : paymentMethod;
+        payment.PaidDate = paidDate ?? DateTime.Today;
+        payment.TxnId = string.IsNullOrWhiteSpace(txnId) ? $"TEN-{DateTime.Now:yyyyMMddHHmmss}" : txnId;
+
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> NewComplaint(string category, ComplaintPriority priority, string description)
     {
         if (string.IsNullOrWhiteSpace(description))

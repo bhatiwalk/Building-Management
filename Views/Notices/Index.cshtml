@@ -4,8 +4,8 @@
 }
 
 <div class="page-header">
-    <h2>Notice Board <small class="text-muted fs-6">सोसायटीच्या सूचना</small></h2>
-    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Notice जोडा</a>
+    <h2>@L.T("Notice Board") <small class="text-muted fs-6">@L.T("Society notices")</small></h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @L.T("Add Notice")</a>
 </div>
 
 @foreach (var n in Model)
@@ -16,7 +16,7 @@
                 <div>
                     <h5 class="card-title mb-1">
                         @n.Title
-                        @if (n.IsPinned) { <span class="badge badge-info badge-status"><i class="bi bi-pin-angle-fill"></i> Pinned</span> }
+                        @if (n.IsPinned) { <span class="badge badge-info badge-status"><i class="bi bi-pin-angle-fill"></i> @L.T("Pinned")</span> }
                     </h5>
                     <small class="text-muted">@n.PostedAt.ToString("dd MMM yyyy")</small>
                 </div>
@@ -24,7 +24,7 @@
                     <form asp-action="TogglePin" asp-route-id="@n.Id" method="post">
                         <button type="submit" class="btn btn-sm btn-outline-info"><i class="bi bi-pin"></i></button>
                     </form>
-                    <form asp-action="Delete" asp-route-id="@n.Id" method="post" onsubmit="return confirm('Notice हटवायची?');">
+                    <form asp-action="Delete" asp-route-id="@n.Id" method="post" onsubmit="return confirm('@L.T("Delete this notice?")');">
                         <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
                     </form>
                 </div>

@@ -58,20 +58,34 @@ public static class DbSeeder
             }
         }
 
-        // Demo Tenant user (Flat 101 — राहुल शर्मा)
-        if (await userManager.FindByEmailAsync("tenant@building.com") == null)
+        // ---- Seed Tenant users (per flat) ----
+        // Each occupied flat gets its own login: tenant{flat}@building.com / Tenant@{flat}
+        // TenantPortalController filters by user.FlatNumber — so each tenant only sees their own data
+        var tenantAccounts = new[]
         {
-            var tenantUser = new ApplicationUser
+            new { Email = "tenant101@building.com", Password = "Tenant@101", Name = "राहुल शर्मा", Flat = "101" },
+            new { Email = "tenant102@building.com", Password = "Tenant@102", Name = "प्रिया देशमुख", Flat = "102" },
+            new { Email = "tenant201@building.com", Password = "Tenant@201", Name = "अमित पाटील", Flat = "201" },
+            new { Email = "tenant202@building.com", Password = "Tenant@202", Name = "सुनील जाधव", Flat = "202" },
+            new { Email = "tenant301@building.com", Password = "Tenant@301", Name = "नेहा कुलकर्णी", Flat = "301" },
+            new { Email = "tenant302@building.com", Password = "Tenant@302", Name = "विकास मोरे", Flat = "302" }
+        };
+        foreach (var t in tenantAccounts)
+        {
+            if (await userManager.FindByEmailAsync(t.Email) == null)
             {
-                UserName = "tenant",
-                Email = "tenant@building.com",
-                FullName = "राहुल शर्मा",
-                FlatNumber = "101"
-            };
-            var result = await userManager.CreateAsync(tenantUser, "Tenant@123");
-            if (result.Succeeded)
-            {
-                await userManager.AddToRoleAsync(tenantUser, "Tenant");
+                var user = new ApplicationUser
+                {
+                    UserName = t.Email,
+                    Email = t.Email,
+                    FullName = t.Name,
+                    FlatNumber = t.Flat
+                };
+                var result = await userManager.CreateAsync(user, t.Password);
+                if (result.Succeeded)
+                {
+                    await userManager.AddToRoleAsync(user, "Tenant");
+                }
             }
         }
 

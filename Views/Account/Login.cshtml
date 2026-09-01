@@ -4,11 +4,11 @@
 }
 
 <!DOCTYPE html>
-<html lang="mr">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Login — Building Management</title>
+    <title>@L.T("Login") — @L.T("Sadguru Building Management")</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -18,27 +18,32 @@
         <div class="auth-card">
             <div class="text-center mb-4">
                 <i class="bi bi-buildings text-primary" style="font-size:3rem;"></i>
-                <h3 class="mt-2 mb-0 fw-bold">Building Management</h3>
-                <div class="text-muted small">Demo Version 1.0</div>
+                <h3 class="mt-2 mb-0 fw-bold">@L.T("Sadguru Building Management")</h3>
+                <div class="text-muted small">@L.T("Developed by Microkernel IT Services")</div>
             </div>
             <form asp-controller="Account" asp-action="Login" method="post">
                 <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
                 <div class="mb-3">
-                    <label class="form-label">ईमेल / Username</label>
+                    <label class="form-label">@L.T("Email / Username")</label>
                     <input name="email" class="form-control form-control-lg" required autofocus placeholder="admin@building.com" />
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Password</label>
+                    <label class="form-label">@L.T("Password")</label>
                     <input name="password" type="password" class="form-control form-control-lg" required placeholder="••••••••" />
                 </div>
                 <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
-                <button type="submit" class="btn btn-primary btn-lg w-100">Login</button>
+                <button type="submit" class="btn btn-primary btn-lg w-100">@L.T("Login")</button>
             </form>
             <div class="text-center mt-3 small text-muted">
-                <div class="fw-semibold mb-1">Demo Logins:</div>
-                <div>Admin: <code>admin@building.com</code> / <code>Admin@123</code></div>
-                <div>Staff: <code>staff@building.com</code> / <code>Staff@123</code></div>
-                <div>Tenant: <code>tenant@building.com</code> / <code>Tenant@123</code></div>
+                <div class="fw-semibold mb-1">@L.T("Demo Logins:")</div>
+                <div>@L.T("Admin:") <code>admin@building.com</code> / <code>Admin@123</code></div>
+                <div>@L.T("Staff:") <code>staff@building.com</code> / <code>Staff@123</code></div>
+                <div>@L.T("Tenant:") <code>tenant101@building.com</code> / <code>Tenant@101</code></div>
+                <div class="text-muted" style="font-size:0.75rem;">(tenant102 → tenant302 same pattern)</div>
+            </div>
+            <div class="text-center mt-3">
+                <a class="btn btn-sm btn-outline-secondary" asp-controller="Language" asp-action="Set" asp-route-lang="en">English</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-controller="Language" asp-action="Set" asp-route-lang="mr">मराठी</a>
             </div>
         </div>
     </div>

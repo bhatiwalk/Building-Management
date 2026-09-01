@@ -1,7 +1,7 @@
-# 🏢 Building Management System — Project Info
+# 🏢 Sadguru Building Management — Project Info
 
 > ASP.NET Core MVC (.NET 8) · EF Core + SQLite · ASP.NET Identity · Marathi + English UI
-> **Version:** Demo 1.0
+> **Version:** Demo 1.0 · **Developed by Microkernel IT Services**
 
 ---
 
@@ -80,9 +80,15 @@
 |---|---|---|---|
 | 👑 **Admin** | `admin@building.com` | `Admin@123` | सगळं काही — Dashboard, Flats, Rent, Staff, Water, Expenses, Reports, Parking, Visitors, Vendors, Notices |
 | 🛠 **Staff** | `staff@building.com` | `Staff@123` | फक्त तक्रारी, Visitors, Notice Board (पैसा data नाही) |
-| 🏠 **Tenant** | `tenant@building.com` | `Tenant@123` | फक्त स्वतःचं Flat 101 — माझं भाडे, माझ्या तक्रारी, notices |
+| 🏠 **Tenant (Flat 101)** | `tenant101@building.com` | `Tenant@101` | फक्त स्वतःचं Flat 101 — माझं भाडे, माझ्या तक्रारी, notices |
+| 🏠 **Tenant (Flat 102)** | `tenant102@building.com` | `Tenant@102` | फक्त Flat 102 |
+| 🏠 **Tenant (Flat 201)** | `tenant201@building.com` | `Tenant@201` | फक्त Flat 201 |
+| 🏠 **Tenant (Flat 202)** | `tenant202@building.com` | `Tenant@202` | फक्त Flat 202 |
+| 🏠 **Tenant (Flat 301)** | `tenant301@building.com` | `Tenant@301` | फक्त Flat 301 |
+| 🏠 **Tenant (Flat 302)** | `tenant302@building.com` | `Tenant@302` | फक्त Flat 302 |
 
 > Demo passwords are **not secure** — Production मध्ये बदला / हटवा.
+> Pattern: `tenant{flat}@building.com` / `Tenant@{flat}` — प्रत्येक tenant फक्त स्वतःचं flat पाहू शकतो.
 
 ---
 
@@ -214,4 +220,4 @@ Login redirect `AccountController.Login` मध्ये role नुसार �
 
 ---
 
-*© 2025 Building Management — Demo Version 1.0*
+*© 2025 Sadguru Building Management — Developed by Microkernel IT Services*

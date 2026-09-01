@@ -5,27 +5,27 @@
 }
 
 <div class="page-header">
-    <h2>Parking Management <small class="text-muted fs-6">स्लॉट वाटप व vehicle नोंद</small></h2>
-    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Slot जोडा</a>
+    <h2>@L.T("Parking Management") <small class="text-muted fs-6">@L.T("Slot allocation & vehicle log")</small></h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @L.T("Add Slot")</a>
 </div>
 
 <div class="row g-3 mb-3">
     <div class="col-md-3"><div class="card stat-card"><div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-grid"></i></div>
-        <div><div class="stat-label">एकूण Slots</div><div class="stat-value">@ViewBag.Total</div></div></div></div>
+        <div><div class="stat-label">@L.T("Total Slots")</div><div class="stat-value">@ViewBag.Total</div></div></div></div>
     <div class="col-md-3"><div class="card stat-card"><div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-car-front"></i></div>
-        <div><div class="stat-label">Occupied</div><div class="stat-value">@ViewBag.Occupied</div></div></div></div>
+        <div><div class="stat-label">@L.T("Occupied")</div><div class="stat-value">@ViewBag.Occupied</div></div></div></div>
     <div class="col-md-3"><div class="card stat-card"><div class="stat-icon bg-secondary bg-opacity-10 text-secondary"><i class="bi bi-plus-lg"></i></div>
-        <div><div class="stat-label">Available</div><div class="stat-value">@ViewBag.Available</div></div></div></div>
+        <div><div class="stat-label">@L.T("Available")</div><div class="stat-value">@ViewBag.Available</div></div></div></div>
     <div class="col-md-3"><div class="card stat-card"><div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-currency-rupee"></i></div>
-        <div><div class="stat-label">Monthly Income</div><div class="stat-value">@currency@ViewBag.MonthlyIncome.ToString("N0")</div></div></div></div>
+        <div><div class="stat-label">@L.T("Monthly Income")</div><div class="stat-value">@currency@ViewBag.MonthlyIncome.ToString("N0")</div></div></div></div>
 </div>
 
 <div class="card">
     <div class="card-body">
-        <h5 class="card-title mb-3">सर्व स्लॉट</h5>
+        <h5 class="card-title mb-3">@L.T("All Slots")</h5>
         <div class="table-responsive">
             <table class="table table-hover">
-                <thead><tr><th>Slot</th><th>Location</th><th>Vehicle No.</th><th>Owner</th><th>Flat</th><th>Charge</th><th>Status</th><th>Action</th></tr></thead>
+                <thead><tr><th>@L.T("Slot")</th><th>@L.T("Location")</th><th>@L.T("Vehicle No.")</th><th>@L.T("Owner")</th><th>@L.T("Flat")</th><th>@L.T("Charge")</th><th>@L.T("Status")</th><th>@L.T("Action")</th></tr></thead>
                 <tbody>
                     @foreach (var s in Model)
                     {
@@ -37,18 +37,18 @@
                             <td>@(s.FlatNumber ?? "—")</td>
                             <td>@currency@s.MonthlyCharge.ToString("N0")</td>
                             <td>
-                                @if (s.IsOccupied) { <span class="badge badge-active badge-status">Occupied</span> }
-                                else { <span class="badge badge-vacant badge-status">Available</span> }
+                                @if (s.IsOccupied) { <span class="badge badge-active badge-status">@L.T("Occupied")</span> }
+                                else { <span class="badge badge-vacant badge-status">@L.T("Available")</span> }
                             </td>
                             <td>
                                 <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
                                 @if (s.IsOccupied)
                                 {
-                                    <form asp-action="Release" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('स्लॉट रिकामा करायचा?');">
-                                        <button type="submit" class="btn btn-sm btn-outline-warning">Release</button>
+                                    <form asp-action="Release" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('@L.T("Release this slot?")');">
+                                        <button type="submit" class="btn btn-sm btn-outline-warning">@L.T("Release")</button>
                                     </form>
                                 }
-                                <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('Slot हटवायचा?');">
+                                <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('@L.T("Delete this slot?")');">
                                     <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>

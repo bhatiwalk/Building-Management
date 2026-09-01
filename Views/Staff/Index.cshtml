@@ -7,8 +7,8 @@
 }
 
 <div class="page-header">
-    <h2>Staff व्यवस्थापन <small class="text-muted fs-6">कर्मचारी, पगार, attendance</small></h2>
-    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> Staff जोडा</a>
+    <h2>@L.T("Staff Management") <small class="text-muted fs-6">@L.T("Staff, salaries, attendance")</small></h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> @L.T("Add Staff")</a>
 </div>
 
 <div class="row g-3 mb-3">
@@ -16,7 +16,7 @@
         <div class="card stat-card">
             <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-people"></i></div>
             <div>
-                <div class="stat-label">एकूण Staff</div>
+                <div class="stat-label">@L.T("Total Staff")</div>
                 <div class="stat-value">@Model.Count</div>
             </div>
         </div>
@@ -25,7 +25,7 @@
         <div class="card stat-card">
             <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-currency-rupee"></i></div>
             <div>
-                <div class="stat-label">Monthly Payroll</div>
+                <div class="stat-label">@L.T("Monthly Payroll")</div>
                 <div class="stat-value">@currency@totalSalary.ToString("N0")</div>
             </div>
         </div>
@@ -34,8 +34,8 @@
         <div class="card stat-card">
             <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-calendar-check"></i></div>
             <div>
-                <div class="stat-label">Salary Sheet</div>
-                <div class="stat-value"><a asp-controller="Salaries" asp-action="Index">पहा →</a></div>
+                <div class="stat-label">@L.T("Salary Sheet")</div>
+                <div class="stat-value"><a asp-controller="Salaries" asp-action="Index">@L.T("View →")</a></div>
             </div>
         </div>
     </div>
@@ -43,11 +43,11 @@
 
 <div class="card">
     <div class="card-body">
-        <h5 class="card-title mb-3">Staff यादी</h5>
+        <h5 class="card-title mb-3">@L.T("Staff List")</h5>
         <div class="table-responsive">
             <table class="table table-hover">
                 <thead>
-                    <tr><th>नाव</th><th>Role</th><th>Phone</th><th>Salary/माह</th><th>Join Date</th><th>Type</th><th>Action</th></tr>
+                    <tr><th>@L.T("Name")</th><th>@L.T("Role")</th><th>@L.T("Phone")</th><th>@L.T("Salary/month")</th><th>@L.T("Join Date")</th><th>@L.T("Type")</th><th>@L.T("Action")</th></tr>
                 </thead>
                 <tbody>
                     @foreach (var s in Model)
@@ -59,14 +59,14 @@
                             <td>@currency@s.MonthlySalary.ToString("N0")</td>
                             <td>@s.JoinDate.ToString("MMM yyyy")</td>
                             <td>
-                                @if (s.EmploymentType == EmploymentType.FullTime) { <span class="badge badge-active badge-status">Full-time</span> }
-                                else if (s.EmploymentType == EmploymentType.PartTime) { <span class="badge badge-progress badge-status">Part-time</span> }
-                                else { <span class="badge badge-info badge-status">Contract</span> }
+                                @if (s.EmploymentType == EmploymentType.FullTime) { <span class="badge badge-active badge-status">@L.T("Full-time")</span> }
+                                else if (s.EmploymentType == EmploymentType.PartTime) { <span class="badge badge-progress badge-status">@L.T("Part-time")</span> }
+                                else { <span class="badge badge-info badge-status">@L.T("Contract")</span> }
                             </td>
                             <td>
-                                <a asp-controller="Salaries" asp-action="Index" class="btn btn-sm btn-outline-success">पगार द्या</a>
+                                <a asp-controller="Salaries" asp-action="Index" class="btn btn-sm btn-outline-success">@L.T("Pay Salary")</a>
                                 <a asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
-                                <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('Staff हटवायचे?');">
+                                <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('@L.T("Delete this Staff?")');">
                                     <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>

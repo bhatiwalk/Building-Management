@@ -5,7 +5,7 @@
 }
 
 <div class="page-header">
-    <h2>Staff Portal <small class="text-muted fs-6">आजची कामे एका नजरेत</small></h2>
+    <h2>@L.T("Staff Portal") <small class="text-muted fs-6">@L.T("Today's tasks at a glance")</small></h2>
     <span class="badge badge-info badge-status fs-6">@User.Identity?.Name</span>
 </div>
 
@@ -14,7 +14,7 @@
         <div class="card stat-card">
             <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-exclamation-triangle"></i></div>
             <div>
-                <div class="stat-label">Open Complaints</div>
+                <div class="stat-label">@L.T("Open Complaints")</div>
                 <div class="stat-value">@ViewBag.OpenComplaints</div>
             </div>
         </div>
@@ -23,7 +23,7 @@
         <div class="card stat-card">
             <div class="stat-icon bg-warning bg-opacity-10 text-warning"><i class="bi bi-arrow-repeat"></i></div>
             <div>
-                <div class="stat-label">In Progress</div>
+                <div class="stat-label">@L.T("In Progress")</div>
                 <div class="stat-value">@ViewBag.InProgress</div>
             </div>
         </div>
@@ -32,7 +32,7 @@
         <div class="card stat-card">
             <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-person-badge"></i></div>
             <div>
-                <div class="stat-label">Visitors Inside</div>
+                <div class="stat-label">@L.T("Visitors Inside")</div>
                 <div class="stat-value">@ViewBag.InsideVisitors</div>
             </div>
         </div>
@@ -44,16 +44,16 @@
         <div class="card">
             <div class="card-body">
                 <div class="d-flex justify-content-between mb-2">
-                    <h5 class="card-title mb-0">आजच्या तक्रारी</h5>
-                    <a asp-action="Complaints" class="btn btn-sm btn-outline-primary">सर्व बघा</a>
+                    <h5 class="card-title mb-0">@L.T("Today's complaints")</h5>
+                    <a asp-action="Complaints" class="btn btn-sm btn-outline-primary">@L.T("View All")</a>
                 </div>
                 @foreach (var c in topComplaints)
                 {
                     <div class="border rounded p-2 mb-2">
                         <div class="d-flex justify-content-between">
-                            <strong>@c.Category — Flat @c.FlatNumber</strong>
-                            @if (c.Status == ComplaintStatus.Open) { <span class="badge badge-open badge-status">Open</span> }
-                            else { <span class="badge badge-progress badge-status">Progress</span> }
+                            <strong>@c.Category — @L.T("Flat") @c.FlatNumber</strong>
+                            @if (c.Status == ComplaintStatus.Open) { <span class="badge badge-open badge-status">@L.T("Open")</span> }
+                            else { <span class="badge badge-progress badge-status">@L.T("Progress")</span> }
                         </div>
                         <p class="mb-0 small">@c.Description</p>
                     </div>
@@ -65,8 +65,8 @@
         <div class="card">
             <div class="card-body">
                 <div class="d-flex justify-content-between mb-2">
-                    <h5 class="card-title mb-0">Notice Board</h5>
-                    <a asp-action="Notices" class="btn btn-sm btn-outline-primary">सर्व बघा</a>
+                    <h5 class="card-title mb-0">@L.T("Notice Board")</h5>
+                    <a asp-action="Notices" class="btn btn-sm btn-outline-primary">@L.T("View All")</a>
                 </div>
                 @foreach (var n in notices)
                 {
