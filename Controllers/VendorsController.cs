@@ -65,4 +65,35 @@ public class VendorsController : Controller
         }
         return RedirectToAction(nameof(Index));
     }
+
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null) return NotFound();
+        var vendor = await _db.Vendors.FindAsync(id);
+        if (vendor == null) return NotFound();
+        return View(vendor);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, Vendor input)
+    {
+        if (id != input.Id) return NotFound();
+        if (!ModelState.IsValid) return View(input);
+
+        var vendor = await _db.Vendors.FindAsync(id);
+        if (vendor == null) return NotFound();
+
+        vendor.Name = input.Name;
+        vendor.Category = input.Category;
+        vendor.Phone = input.Phone;
+        vendor.ContractStart = input.ContractStart;
+        vendor.ContractEnd = input.ContractEnd;
+        vendor.ContractAmount = input.ContractAmount;
+        vendor.Description = input.Description;
+        vendor.IsActive = input.IsActive;
+
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
 }

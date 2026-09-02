@@ -33,6 +33,7 @@
 | **Environment** | Development (by default) |
 | **Run command** | `dotnet run` (folder मध्ये) or `dotnet run --urls http://localhost:5123` |
 | **Build command** | `dotnet build` |
+| **Test command** | `dotnet test tests/BuildingManagement.Tests` |
 | **Setup** | आधी install: [.NET 8 SDK](https://dotnet.microsoft.com/download) (9.x SDK compatible आहे) |
 
 > ⚠️ **Note:** ही app **server-side (MVC)** आहे — Netlify सारख्या **static hosting** वर चालत नाही. Deploy: **Azure App Service / Railway / Render** वापरावा.
@@ -47,9 +48,27 @@
 | **DB file** | `D:\Building Management\BuildingManagement\buildingmanagement.db` |
 | **Connection string** | `Data Source=buildingmanagement.db` (Program.cs मध्ये; appsettings मधून Configurable) |
 | **Provider** | `Microsoft.EntityFrameworkCore.Sqlite` |
-| **DB create method** | `context.Database.EnsureCreated()` (startup वर, Program.cs) |
+| **DB create method** | `DbInitializer.MigrateAsync()` — EF Core migrations, startup वर auto apply (Program.cs) |
 | **Seeding** | `DbSeeder.cs` — start होताना demo data auto टाकते (फक्त पहिल्यांदा) |
-| **Migrations** | वापरलेला नाही एखाद्या; `EnsureCreated` डेमो साठी simple. |
+| **Migrations** | `Data\Migrations\` — Model बदलल्यावर नवीन migration add करा (खाली बघा) |
+
+### 🔄 Migrations वापरणे
+
+Model मध्ये बदल केल्यावर (नवीन property, नवीन table) — DB delete न करता schema update होतो:
+
+```bash
+dotnet ef migrations add <ChangeName> --output-dir Data/Migrations
+```
+
+पुढच्या `dotnet run` वर migration आपोआप apply होते. Manual apply हवं असल्यास:
+
+```bash
+dotnet ef database update
+```
+
+> **जुनी DB (EnsureCreated काळातली)?** काळजी नाही — `DbInitializer` ती ओळखून initial migration ला *baseline* म्हणून mark करते, त्यामुळे जुना data तसाच राहतो.
+>
+> ⚠️ Migration add करायला विसरलात तर `Migrated_schema_matches_the_current_model` हा test fail होऊन सांगेल.
 
 ### 🗂 Database Tables (Entities)
 | Table | Purpose |
@@ -143,7 +162,9 @@ D:\Building Management\BuildingManagement\
 │   └── HomeController.cs          # Role-based redirect
 ├── Data\
 │   ├── ApplicationDbContext.cs    # DbContext + tables
-│   └── DbSeeder.cs                # Demo data seeding
+│   ├── DbInitializer.cs           # Startup migration + legacy DB baseline
+│   ├── DbSeeder.cs                # Demo data seeding
+│   └── Migrations\                # EF Core migrations
 ├── Models\
 │   ├── ApplicationUser.cs         # Identity user (+FlatNumber, StaffRole)
 │   ├── Flat.cs / Staff.cs / Water.cs
@@ -155,10 +176,32 @@ D:\Building Management\BuildingManagement\
 │   ├── css\site.css               # Custom theme (sidebar layout)
 │   ├── js\site.js
 │   └── lib\bootstrap + jquery     # Local frontend libs
+├── tests\BuildingManagement.Tests\  # xUnit test project
+│   ├── TestDatabase.cs            # In-memory SQLite fixture
+│   ├── MigrationTests.cs          # Migrations + schema-drift guard
+│   ├── EditActionTests.cs         # Edit actions (field preservation)
+│   └── ExistingBehaviourTests.cs  # Rent / Parking / Water regressions
 └── Properties\launchSettings.json # Ports / profiles
 ```
 
 ---
+
+## 6b. Tests 🧪
+
+```bash
+dotnet test tests/BuildingManagement.Tests
+```
+
+| File | काय तपासतं |
+|---|---|
+| `MigrationTests.cs` | सर्व tables तयार होतात, pending migration नाही, model आणि migrations एकसारखे आहेत, जुनी DB baseline होते आणि data टिकतो |
+| `EditActionTests.cs` | नवीन Edit actions — fields update होतात आणि `CreatedAt` / `PostedAt` / `CheckIn` सारखी fields wipe होत नाहीत |
+| `ExistingBehaviourTests.cs` | Rent MarkPaid/MarkPending, per-flat-per-month unique rule, Complaint resolve date, Parking release, Water tanker → Expense posting |
+
+Tests खरी SQLite (in-memory) वापरतात, त्यामुळे unique index आणि migrations प्रत्यक्ष चालतात.
+
+---
+
 
 ## 7. Role-Based Access (Access Control) 🔒
 

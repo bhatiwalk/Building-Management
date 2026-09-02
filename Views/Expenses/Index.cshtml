@@ -69,6 +69,7 @@
                                 </form>
                             </td>
                             <td>
+                                <a asp-action="Edit" asp-route-id="@e.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
                                 <form asp-action="Delete" asp-route-id="@e.Id" method="post" onsubmit="return confirm('@L.T("Delete this expense?")');">
                                     <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
                                 </form>

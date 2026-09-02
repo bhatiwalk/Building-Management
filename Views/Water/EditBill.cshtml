@@ -1,0 +1,45 @@
+@model BuildingManagement.Models.MunicipalWaterBill
+@{
+    ViewData["Title"] = "Edit Municipal Water Bill";
+}
+
+<div class="page-header">
+    <h2>@L.T("Edit Municipal Water Bill")</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">@L.T("Back")</a>
+</div>
+
+<div class="card p-4" style="max-width: 640px;">
+    <form asp-action="EditBill">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Month" class="form-label">@L.T("Month")</label>
+                <input asp-for="Month" class="form-control" type="date" />
+                <span asp-validation-for="Month" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Units" class="form-label">@L.T("Units")</label>
+                <input asp-for="Units" class="form-control" type="number" />
+                <span asp-validation-for="Units" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Amount" class="form-label">@L.T("Bill Amount (₹)")</label>
+                <input asp-for="Amount" class="form-control" type="number" step="0.01" />
+                <span asp-validation-for="Amount" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="DueDate" class="form-label">@L.T("Due Date")</label>
+                <input asp-for="DueDate" class="form-control" type="date" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Status" class="form-label">@L.T("Status")</label>
+                <select asp-for="Status" class="form-select" asp-items="Html.GetEnumSelectList<BuildingManagement.Models.PaymentStatus>()"></select>
+            </div>
+        </div>
+        <div class="mt-3 d-flex justify-content-end gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">@L.T("Cancel")</a>
+            <button type="submit" class="btn btn-primary">@L.T("Save")</button>
+        </div>
+    </form>
+</div>

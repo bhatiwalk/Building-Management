@@ -69,4 +69,33 @@ public class ExpensesController : Controller
         }
         return RedirectToAction(nameof(Index));
     }
+
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null) return NotFound();
+        var expense = await _db.Expenses.FindAsync(id);
+        if (expense == null) return NotFound();
+        return View(expense);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, Expense input)
+    {
+        if (id != input.Id) return NotFound();
+        if (!ModelState.IsValid) return View(input);
+
+        var expense = await _db.Expenses.FindAsync(id);
+        if (expense == null) return NotFound();
+
+        expense.Date = input.Date;
+        expense.Category = input.Category;
+        expense.Description = input.Description;
+        expense.Amount = input.Amount;
+        expense.HasBill = input.HasBill;
+        expense.Notes = input.Notes;
+
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
 }

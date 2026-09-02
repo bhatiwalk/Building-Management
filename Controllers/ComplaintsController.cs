@@ -71,4 +71,38 @@ public class ComplaintsController : Controller
         }
         return RedirectToAction(nameof(Index));
     }
+
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null) return NotFound();
+        var complaint = await _db.Complaints.FindAsync(id);
+        if (complaint == null) return NotFound();
+        return View(complaint);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, Complaint input)
+    {
+        if (id != input.Id) return NotFound();
+        if (!ModelState.IsValid) return View(input);
+
+        var complaint = await _db.Complaints.FindAsync(id);
+        if (complaint == null) return NotFound();
+
+        complaint.FlatNumber = input.FlatNumber;
+        complaint.TenantName = input.TenantName;
+        complaint.Category = input.Category;
+        complaint.Priority = input.Priority;
+        complaint.Description = input.Description;
+        complaint.AssignedTo = input.AssignedTo;
+        complaint.Status = input.Status;
+        // CreatedAt is set once at registration and never edited.
+        complaint.ResolvedAt = input.Status == ComplaintStatus.Closed
+            ? complaint.ResolvedAt ?? DateTime.Now
+            : null;
+
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
 }

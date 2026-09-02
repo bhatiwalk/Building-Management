@@ -67,4 +67,34 @@ public class VisitorsController : Controller
         }
         return RedirectToAction(nameof(Index));
     }
+
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null) return NotFound();
+        var visitor = await _db.Visitors.FindAsync(id);
+        if (visitor == null) return NotFound();
+        return View(visitor);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, Visitor input)
+    {
+        if (id != input.Id) return NotFound();
+        if (!ModelState.IsValid) return View(input);
+
+        var visitor = await _db.Visitors.FindAsync(id);
+        if (visitor == null) return NotFound();
+
+        // CheckIn / CheckOut / IsInside are driven by the gate actions, not this form.
+        visitor.Name = input.Name;
+        visitor.Phone = input.Phone;
+        visitor.VehicleNumber = input.VehicleNumber;
+        visitor.FlatNumber = input.FlatNumber;
+        visitor.Purpose = input.Purpose;
+        visitor.StaffName = input.StaffName;
+
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
 }

@@ -62,4 +62,31 @@ public class NoticesController : Controller
         }
         return RedirectToAction(nameof(Index));
     }
+
+    public async Task<IActionResult> Edit(int? id)
+    {
+        if (id == null) return NotFound();
+        var notice = await _db.Notices.FindAsync(id);
+        if (notice == null) return NotFound();
+        return View(notice);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit(int id, Notice input)
+    {
+        if (id != input.Id) return NotFound();
+        if (!ModelState.IsValid) return View(input);
+
+        var notice = await _db.Notices.FindAsync(id);
+        if (notice == null) return NotFound();
+
+        // PostedAt keeps the original publish date.
+        notice.Title = input.Title;
+        notice.Content = input.Content;
+        notice.IsPinned = input.IsPinned;
+
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
 }

@@ -92,4 +92,61 @@ public class WaterController : Controller
         }
         return RedirectToAction(nameof(Index));
     }
+
+    public async Task<IActionResult> EditTanker(int? id)
+    {
+        if (id == null) return NotFound();
+        var tanker = await _db.WaterTankers.FindAsync(id);
+        if (tanker == null) return NotFound();
+        return View(tanker);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditTanker(int id, WaterTanker input)
+    {
+        if (id != input.Id) return NotFound();
+        if (!ModelState.IsValid) return View(input);
+
+        var tanker = await _db.WaterTankers.FindAsync(id);
+        if (tanker == null) return NotFound();
+
+        tanker.Date = input.Date;
+        tanker.SupplierName = input.SupplierName;
+        tanker.DriverName = input.DriverName;
+        tanker.TankerSize = input.TankerSize;
+        tanker.Amount = input.Amount;
+        tanker.PaymentStatus = input.PaymentStatus;
+
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
+
+    public async Task<IActionResult> EditBill(int? id)
+    {
+        if (id == null) return NotFound();
+        var bill = await _db.MunicipalWaterBills.FindAsync(id);
+        if (bill == null) return NotFound();
+        return View(bill);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditBill(int id, MunicipalWaterBill input)
+    {
+        if (id != input.Id) return NotFound();
+        if (!ModelState.IsValid) return View(input);
+
+        var bill = await _db.MunicipalWaterBills.FindAsync(id);
+        if (bill == null) return NotFound();
+
+        bill.Month = input.Month;
+        bill.Units = input.Units;
+        bill.Amount = input.Amount;
+        bill.DueDate = input.DueDate;
+        bill.Status = input.Status;
+
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index));
+    }
 }

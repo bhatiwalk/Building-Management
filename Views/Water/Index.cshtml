@@ -65,6 +65,7 @@
                                 else { <span class="badge badge-pending badge-status">@L.T("Pending")</span> }
                             </td>
                             <td>
+                                <a asp-action="EditBill" asp-route-id="@b.Id" class="btn btn-sm btn-outline-primary d-inline-block mb-1"><i class="bi bi-pencil"></i></a>
                                 <form asp-action="ToggleBillPaid" asp-route-id="@b.Id" method="post">
                                     <button type="submit" class="btn btn-sm btn-outline-secondary">@L.T("Toggle")</button>
                                 </form>
@@ -97,6 +98,7 @@
                                 else { <span class="badge badge-pending badge-status">@L.T("Pending")</span> }
                             </td>
                             <td>
+                                <a asp-action="EditTanker" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary d-inline-block mb-1"><i class="bi bi-pencil"></i></a>
                                 <form asp-action="ToggleTankerPaid" asp-route-id="@t.Id" method="post">
                                     <button type="submit" class="btn btn-sm btn-outline-secondary">@L.T("Toggle")</button>
                                 </form>

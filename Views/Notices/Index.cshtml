@@ -24,6 +24,7 @@
                     <form asp-action="TogglePin" asp-route-id="@n.Id" method="post">
                         <button type="submit" class="btn btn-sm btn-outline-info"><i class="bi bi-pin"></i></button>
                     </form>
+                    <a asp-action="Edit" asp-route-id="@n.Id" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
                     <form asp-action="Delete" asp-route-id="@n.Id" method="post" onsubmit="return confirm('@L.T("Delete this notice?")');">
                         <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
                     </form>
