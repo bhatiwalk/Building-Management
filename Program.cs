@@ -67,8 +67,6 @@ using (var scope = app.Services.CreateScope())
     await DbInitializer.MigrateAsync(context);
     await DbSeeder.SeedAsync(services, new SeedOptions
     {
-        // Demo flats/tenants/staff only where they are asked for — off in production.
-        IncludeDemoData = builder.Configuration.GetValue("Seed:DemoData", builder.Environment.IsDevelopment()),
         AdminEmail = builder.Configuration["Seed:AdminEmail"] ?? SeedOptions.DefaultAdminEmail,
         AdminPassword = builder.Configuration["Seed:AdminPassword"]
     });

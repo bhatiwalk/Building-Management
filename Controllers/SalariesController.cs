@@ -30,14 +30,17 @@ public class SalariesController : Controller
         var existingStaffIds = sheets.Select(s => s.StaffId).ToHashSet();
         foreach (var s in staff.Where(s => !existingStaffIds.Contains(s.Id)))
         {
-            _db.SalarySheets.Add(new SalarySheet
+            // Same tracked sheet on the page, so Pay / Slip / Delete get its real Id.
+            var sheet = new SalarySheet
             {
                 StaffId = s.Id,
+                Staff = s,
                 Month = target,
                 BasicSalary = s.MonthlySalary,
                 NetPay = s.MonthlySalary
-            });
-            sheets.Add(new SalarySheet { StaffId = s.Id, Staff = s, Month = target, BasicSalary = s.MonthlySalary, NetPay = s.MonthlySalary });
+            };
+            _db.SalarySheets.Add(sheet);
+            sheets.Add(sheet);
         }
         await _db.SaveChangesAsync();
 

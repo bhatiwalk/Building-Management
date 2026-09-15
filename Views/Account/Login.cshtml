@@ -25,22 +25,15 @@
                 <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
                 <div class="mb-3">
                     <label class="form-label">@L.T("Email / Username")</label>
-                    <input name="email" class="form-control form-control-lg" required autofocus placeholder="admin@building.com" />
+                    <input name="email" class="form-control form-control-lg" required autofocus placeholder="name@example.com" autocomplete="username" />
                 </div>
                 <div class="mb-3">
                     <label class="form-label">@L.T("Password")</label>
-                    <input name="password" type="password" class="form-control form-control-lg" required placeholder="••••••••" />
+                    <input name="password" type="password" class="form-control form-control-lg" required autocomplete="current-password" />
                 </div>
                 <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
                 <button type="submit" class="btn btn-primary btn-lg w-100">@L.T("Login")</button>
             </form>
-            <div class="text-center mt-3 small text-muted">
-                <div class="fw-semibold mb-1">@L.T("Demo Logins:")</div>
-                <div>@L.T("Admin:") <code>admin@building.com</code> / <code>Admin@123</code></div>
-                <div>@L.T("Staff:") <code>staff@building.com</code> / <code>Staff@123</code></div>
-                <div>@L.T("Tenant:") <code>tenant101@building.com</code> / <code>Tenant@101</code></div>
-                <div class="text-muted" style="font-size:0.75rem;">(tenant102 → tenant302 same pattern)</div>
-            </div>
             <div class="text-center mt-3">
                 <a class="btn btn-sm btn-outline-secondary" asp-controller="Language" asp-action="Set" asp-route-lang="en">English</a>
                 <a class="btn btn-sm btn-outline-secondary" asp-controller="Language" asp-action="Set" asp-route-lang="mr">मराठी</a>

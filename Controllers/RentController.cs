@@ -30,14 +30,18 @@ public class RentController : Controller
         var existing = payments.Select(p => p.FlatId).ToHashSet();
         foreach (var flat in flats.Where(f => f.Status != FlatStatus.Vacant && !existing.Contains(f.Id)))
         {
-            _db.RentPayments.Add(new RentPayment
+            // The same tracked row goes to the page, so it carries its real Id after
+            // saving — a separate copy would render Collect/Receipt links to id 0.
+            var row = new RentPayment
             {
                 FlatId = flat.Id,
+                Flat = flat,
                 Month = target,
                 Amount = flat.MonthlyRent,
                 Status = flat.Status == FlatStatus.Pending ? RentStatus.Overdue : RentStatus.Pending
-            });
-            payments.Add(new RentPayment { FlatId = flat.Id, Flat = flat, Month = target, Amount = flat.MonthlyRent, Status = flat.Status == FlatStatus.Pending ? RentStatus.Overdue : RentStatus.Pending });
+            };
+            _db.RentPayments.Add(row);
+            payments.Add(row);
         }
         await _db.SaveChangesAsync();
 

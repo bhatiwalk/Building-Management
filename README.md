@@ -1,7 +1,7 @@
 # 🏢 Sadguru Building Management — Project Info
 
 > ASP.NET Core MVC (.NET 8) · EF Core + SQLite · ASP.NET Identity · Marathi + English UI
-> **Version:** Demo 1.0 · **Developed by Microkernel IT Services**
+> **Version:** 1.0 · **Developed by Microkernel IT Services**
 
 ---
 
@@ -49,7 +49,7 @@
 | **Connection string** | `Data Source=buildingmanagement.db` (Program.cs मध्ये; appsettings मधून Configurable) |
 | **Provider** | `Microsoft.EntityFrameworkCore.Sqlite` |
 | **DB create method** | `DbInitializer.MigrateAsync()` — EF Core migrations, startup वर auto apply (Program.cs) |
-| **Seeding** | `DbSeeder.cs` — roles + पहिला Admin नेहमी; demo data फक्त `Seed:DemoData = true` असेल तर (Development) |
+| **Seeding** | `DbSeeder.cs` — फक्त roles + पहिला Admin (sample data नाही) |
 | **Migrations** | `Data\Migrations\` — Model बदलल्यावर नवीन migration add करा (खाली बघा) |
 
 ### 🔄 Migrations वापरणे
@@ -93,22 +93,16 @@ dotnet ef database update
 
 ---
 
-## 4. Login Credentials 🔐 (Demo Users)
+## 4. पहिला Login 🔐
 
-| Role | Username / Email | Password | काय दिसतं |
-|---|---|---|---|
-| 👑 **Admin** | `admin@building.com` | `Admin@123` | सगळं काही — Dashboard, Flats, Rent, Staff, Water, Expenses, Reports, Parking, Visitors, Vendors, Notices |
-| 🛠 **Staff** | `staff@building.com` | `Staff@123` | फक्त तक्रारी, Visitors, Notice Board (पैसा data नाही) |
-| 🏠 **Tenant (Flat 101)** | `tenant101@building.com` | `Tenant@101` | फक्त स्वतःचं Flat 101 — माझं भाडे, माझ्या तक्रारी, notices |
-| 🏠 **Tenant (Flat 102)** | `tenant102@building.com` | `Tenant@102` | फक्त Flat 102 |
-| 🏠 **Tenant (Flat 201)** | `tenant201@building.com` | `Tenant@201` | फक्त Flat 201 |
-| 🏠 **Tenant (Flat 202)** | `tenant202@building.com` | `Tenant@202` | फक्त Flat 202 |
-| 🏠 **Tenant (Flat 301)** | `tenant301@building.com` | `Tenant@301` | फक्त Flat 301 |
-| 🏠 **Tenant (Flat 302)** | `tenant302@building.com` | `Tenant@302` | फक्त Flat 302 |
+App मध्ये कुठलेही sample users किंवा passwords नाहीत. पहिल्यांदा चालू होताना फक्त **एक Admin** login तयार होतो:
 
-> ⚠️ हे demo logins **फक्त Development मध्ये** तयार होतात (`Seed:DemoData = true`).
-> Production मध्ये (`ASPNETCORE_ENVIRONMENT=Production`) यातला **एकही तयार होत नाही** — फक्त एक Admin login बनते (बघा § 11).
-> Pattern: `tenant{flat}@building.com` / `Tenant@{flat}` — प्रत्येक tenant फक्त स्वतःचं flat पाहू शकतो.
+| Setting | काय |
+|---|---|
+| `Seed:AdminEmail` (env `Seed__AdminEmail`) | Admin चा email |
+| `Seed:AdminPassword` (env `Seed__AdminPassword`) | Admin चा password. दिला नसेल तर random password तयार होऊन **log मध्ये एकदाच** छापला जातो |
+
+Admin login केल्यावर **Users & Access** मधून Staff आणि Tenant logins तयार करतो (बघा § 6c). पहिल्या login नंतर Admin password बदला.
 
 ---
 
@@ -170,7 +164,7 @@ D:\Building Management\BuildingManagement\
 ├── Data\
 │   ├── ApplicationDbContext.cs    # DbContext + tables
 │   ├── DbInitializer.cs           # Startup migration + legacy DB baseline
-│   ├── DbSeeder.cs                # Roles + first Admin, demo data (dev only)
+│   ├── DbSeeder.cs                # Roles + first Admin (no sample data)
 │   ├── SeedOptions.cs             # Seeding switches (Seed:* config)
 │   └── Migrations\                # EF Core migrations
 ├── Models\
@@ -190,7 +184,7 @@ D:\Building Management\BuildingManagement\
 │   ├── MigrationTests.cs          # Migrations + schema-drift guard
 │   ├── EditActionTests.cs         # Edit actions (field preservation)
 │   ├── UserManagementTests.cs     # Users & Access (roles, passwords, blocking)
-│   ├── SeedingTests.cs            # Production vs demo seeding
+│   ├── SeedingTests.cs            # Roles + single Admin, no sample data
 │   ├── DeleteAndReportTests.cs    # Rent/Salary/Water delete + cash-basis report
 │   ├── TenantReceiptTests.cs      # Tenant sees only their own receipt
 │   ├── AmountInWordsTests.cs      # Lakh / crore spelling on receipts
@@ -283,16 +277,13 @@ Login redirect `AccountController.Login` मध्ये role नुसार �
 
 ---
 
-## 9. Demo Data / Seeding 🌱
+## 9. Seeding 🌱
 
-`DbSeeder.cs` start होताना (पहिल्यांदा) auto टाकते:
-- 3 Users (Admin/Staff/Tenant) + Roles
-- 8 Flats (6 occupied, 2 vacant) — Indian किरायेदार
-- 4 Staff + monthly SalarySheets
-- Water tankers + Municipal bills (**current month**)
-- 4 Complaints, Expenses, RentPayments (current month), ParkingSlots, Visitors, Vendors, Notices
+`DbSeeder.cs` startup वर फक्त हे करतो:
+- 3 roles (Admin / Staff / Tenant) — नसतील तर
+- 1 Admin login — एकही Admin नसेल तरच (आधीचा Admin व त्याचा password कधीच बदलत नाही)
 
-> सगळा डेटा **current month** साठी तयार होतो — demo नेहमी live राहतो.
+Flats, Staff, भाडे, पाणी, तक्रारी — सगळा data Admin app मधून स्वतः टाकतो. कोणताही sample / demo data नाही.
 
 ---
 
@@ -319,8 +310,7 @@ Login redirect `AccountController.Login` मध्ये role नुसार �
 
 | गोष्ट | वर्तन |
 |---|---|
-| **Demo data** | तयार होत नाही — कोरी DB. Flats / Staff / tenants तुम्ही स्वतः टाका |
-| **Demo passwords** | `Admin@123`, `Tenant@101` … एकही तयार होत नाही |
+| **Data** | कोरी DB — Flats / Staff / tenants Admin स्वतः टाकतो |
 | **पहिला Admin** | `Seed:AdminPassword` दिला नसेल तर **random strong password** तयार होतो व log मध्ये एकदाच छापला जातो |
 | **Auth keys** | `keys/` folder मध्ये persist — restart / deploy नंतरही users logged-in राहतात |
 | **Reverse proxy** | `X-Forwarded-Proto` / `X-Forwarded-For` ओळखले जातात — Nginx मागे https बरोबर चालतं |
@@ -331,8 +321,7 @@ Login redirect `AccountController.Login` मध्ये role नुसार �
 | Key | Env var | डीफॉल्ट | काम |
 |---|---|---|---|
 | `ConnectionStrings:DefaultConnection` | `ConnectionStrings__DefaultConnection` | `Data Source=buildingmanagement.db` | SQLite file |
-| `Seed:DemoData` | `Seed__DemoData` | Dev `true`, Prod `false` | डेमो डेटा |
-| `Seed:AdminEmail` | `Seed__AdminEmail` | `admin@building.com` | पहिला Admin |
+| `Seed:AdminEmail` | `Seed__AdminEmail` | `admin@example.com` | पहिला Admin |
 | `Seed:AdminPassword` | `Seed__AdminPassword` | (random → log मध्ये) | त्याचा password |
 | `DataProtection:KeyPath` | `DataProtection__KeyPath` | `<app>/keys` | Auth key folder |
 

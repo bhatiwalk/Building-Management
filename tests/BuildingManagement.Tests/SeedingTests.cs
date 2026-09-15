@@ -8,20 +8,19 @@ using Xunit;
 namespace BuildingManagement.Tests;
 
 /// <summary>
-/// Seeding is what a fresh production database starts with. The demo flats and the
-/// well-known demo logins (admin@building.com / Admin@123, tenant101 …) must never
-/// reach a real building — but the deployment still has to be reachable, so exactly
-/// one Admin is always created.
+/// Seeding is what a fresh database starts with: the roles and exactly one Admin, so the
+/// deployment is reachable. No sample flats, staff or logins — and never a well-known
+/// password.
 /// </summary>
 public class SeedingTests
 {
     [Fact]
-    public async Task Production_seeding_creates_only_the_roles_and_one_Admin()
+    public async Task Seeding_creates_only_the_roles_and_one_Admin()
     {
         using var db = TestDatabase.CreateMigrated();
         using var services = TestIdentity.Build(db.Context);
 
-        await DbSeeder.SeedAsync(services, new SeedOptions { IncludeDemoData = false });
+        await DbSeeder.SeedAsync(services, new SeedOptions());
 
         var users = services.GetRequiredService<UserManager<ApplicationUser>>();
         var roles = services.GetRequiredService<RoleManager<IdentityRole>>();
@@ -40,12 +39,12 @@ public class SeedingTests
     }
 
     [Fact]
-    public async Task Production_seeding_never_uses_the_demo_admin_password()
+    public async Task Seeding_never_uses_a_well_known_admin_password()
     {
         using var db = TestDatabase.CreateMigrated();
         using var services = TestIdentity.Build(db.Context);
 
-        await DbSeeder.SeedAsync(services, new SeedOptions { IncludeDemoData = false });
+        await DbSeeder.SeedAsync(services, new SeedOptions());
 
         var users = services.GetRequiredService<UserManager<ApplicationUser>>();
         var admin = await users.FindByEmailAsync(SeedOptions.DefaultAdminEmail);
@@ -62,7 +61,6 @@ public class SeedingTests
 
         await DbSeeder.SeedAsync(services, new SeedOptions
         {
-            IncludeDemoData = false,
             AdminEmail = "owner@sadguru.in",
             AdminPassword = "Sadguru@2026"
         });
@@ -85,7 +83,6 @@ public class SeedingTests
 
         await DbSeeder.SeedAsync(services, new SeedOptions
         {
-            IncludeDemoData = false,
             AdminPassword = "FirstRun@123"
         });
 
@@ -96,7 +93,6 @@ public class SeedingTests
         // A restart runs the seeder again.
         await DbSeeder.SeedAsync(services, new SeedOptions
         {
-            IncludeDemoData = false,
             AdminPassword = "FirstRun@123"
         });
 
@@ -106,42 +102,18 @@ public class SeedingTests
     }
 
     [Fact]
-    public async Task Demo_seeding_still_fills_the_building_for_development()
-    {
-        using var db = TestDatabase.CreateMigrated();
-        using var services = TestIdentity.Build(db.Context);
-
-        await DbSeeder.SeedAsync(services, new SeedOptions { IncludeDemoData = true });
-
-        var users = services.GetRequiredService<UserManager<ApplicationUser>>();
-
-        var admin = await users.FindByEmailAsync(SeedOptions.DefaultAdminEmail);
-        Assert.True(await users.CheckPasswordAsync(admin!, "Admin@123"));
-
-        var tenant = await users.FindByEmailAsync("tenant101@building.com");
-        Assert.NotNull(tenant);
-        Assert.Equal("101", tenant!.FlatNumber);
-        Assert.Contains("Tenant", await users.GetRolesAsync(tenant));
-
-        Assert.Equal(8, await db.Context.Flats.CountAsync());
-        Assert.Equal(4, await db.Context.Staff.CountAsync());
-        Assert.NotEmpty(await db.Context.Notices.ToListAsync());
-        Assert.NotEmpty(await db.Context.RentPayments.ToListAsync());
-    }
-
-    [Fact]
     public async Task An_Admin_that_lost_its_role_gets_it_back_instead_of_a_duplicate()
     {
         using var db = TestDatabase.CreateMigrated();
         using var services = TestIdentity.Build(db.Context);
         var users = services.GetRequiredService<UserManager<ApplicationUser>>();
 
-        await DbSeeder.SeedAsync(services, new SeedOptions { IncludeDemoData = false });
+        await DbSeeder.SeedAsync(services, new SeedOptions());
 
         var admin = await users.FindByEmailAsync(SeedOptions.DefaultAdminEmail);
         await users.RemoveFromRoleAsync(admin!, "Admin");
 
-        await DbSeeder.SeedAsync(services, new SeedOptions { IncludeDemoData = false });
+        await DbSeeder.SeedAsync(services, new SeedOptions());
 
         Assert.Single(users.Users.ToList());
         Assert.Contains("Admin", await users.GetRolesAsync((await users.FindByEmailAsync(SeedOptions.DefaultAdminEmail))!));

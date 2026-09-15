@@ -34,7 +34,7 @@ public static class L
         Add("Vendors", "पुरवठादार");
         Add("Monthly Report", "मासिक अहवाल");
         Add("Reports", "अहवाल");
-        Add("Demo Version 1.0", "डेमो आवृत्ती 1.0");
+        Add("Version 1.0", "आवृत्ती 1.0");
         Add("Logout", "बाहेर पडा");
         Add("Language", "भाषा");
         Add("Home Page", "मुख्य पान");
@@ -45,10 +45,6 @@ public static class L
         Add("Login", "लॉगिन");
         Add("Email / Username", "ईमेल / युझरनेम");
         Add("Password", "पासवर्ड");
-        Add("Demo Logins:", "डेमो लॉगिन्स:");
-        Add("Admin:", "प्रशासक:");
-        Add("Staff:", "कर्मचारी:");
-        Add("Tenant:", "रहिवासी:");
 
         // ---------- Access Denied ----------
         Add("Access Denied", "प्रवेश नाकारला");

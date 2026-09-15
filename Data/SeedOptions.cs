@@ -1,24 +1,20 @@
 namespace BuildingManagement.Data;
 
 /// <summary>
-/// Controls what <see cref="DbSeeder"/> puts into a fresh database.
-/// Demo flats, demo staff and the well-known demo logins are development-only;
-/// a production database starts empty except for the roles and one Admin login.
+/// Controls what <see cref="DbSeeder"/> puts into a fresh database: the three roles
+/// and one Admin login. Nothing else — every flat, staff member and login after
+/// that is created by the Admin from inside the app.
 /// </summary>
 public sealed class SeedOptions
 {
-    public const string DefaultAdminEmail = "admin@building.com";
-
-    /// <summary>Demo flats, tenants, staff, water, expenses… — never in production.</summary>
-    public bool IncludeDemoData { get; init; }
+    public const string DefaultAdminEmail = "admin@example.com";
 
     /// <summary>Email of the first Admin, created only when no Admin exists yet.</summary>
     public string AdminEmail { get; init; } = DefaultAdminEmail;
 
     /// <summary>
-    /// Password for that first Admin. Leave null to let the seeder pick:
-    /// the demo password in development, a generated one (written to the log)
-    /// in production.
+    /// Password for that first Admin. Leave null to have one generated and written
+    /// to the log once.
     /// </summary>
     public string? AdminPassword { get; init; }
 }

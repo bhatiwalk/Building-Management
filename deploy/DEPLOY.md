@@ -122,7 +122,7 @@ sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable
 - Domain नसेल तर `yourdomain.com` ऐवजी **server IP** द्या — चालेल, पण certbot (HTTPS) फक्त domain वर होतो.
 - पहिल्या login नंतर Admin password **Users & Access → Edit** मधून बदला.
 - `/var/lib/building/keys/` delete केला तर सगळे users logout होतात (data जात नाही).
-- Production मध्ये **demo data / demo logins तयार होत नाहीत** — Flats, Staff, tenant logins स्वतः टाका.
+- App मध्ये कुठलाही sample data / sample login नाही — Flats, Staff, tenant logins Admin स्वतः टाकतो.
 
 ## ❓ काही चुकलं तर
 

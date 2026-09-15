@@ -15,6 +15,47 @@ public class DeleteAndReportTests
 {
     private static readonly DateTime May = new(2026, 5, 1);
 
+    // ---------- First visit to a month ----------
+
+    [Fact]
+    public async Task Rent_rows_created_on_first_visit_reach_the_page_with_real_ids()
+    {
+        // Regression: the page used to get untracked copies (Id 0), so the very first
+        // Collect / Receipt click of a month went to /Rent/MarkPaid/0 and 404'd.
+        using var db = TestDatabase.CreateMigrated();
+        db.Context.Flats.Add(new Flat { FlatNumber = "101", MonthlyRent = 12000m, Status = FlatStatus.Active });
+        await db.Context.SaveChangesAsync();
+
+        var controller = new RentController(db.Context);
+        var view = Assert.IsType<ViewResult>(await controller.Index(May.Month, May.Year));
+        var model = Assert.IsType<RentIndexViewModel>(view.Model);
+
+        var row = Assert.Single(model.Payments);
+        Assert.NotEqual(0, row.Id);
+        Assert.Equal("101", row.Flat!.FlatNumber);
+        Assert.NotNull(await db.Context.RentPayments.FindAsync(row.Id));
+    }
+
+    [Fact]
+    public async Task Salary_sheets_created_on_first_visit_reach_the_page_with_real_ids()
+    {
+        // Regression: "Pay Salary" on a freshly generated month posted to id 0 and
+        // silently did nothing.
+        using var db = TestDatabase.CreateMigrated();
+        db.Context.Staff.Add(new Staff { Name = "Ramesh", Role = "Watchman", MonthlySalary = 8500m });
+        await db.Context.SaveChangesAsync();
+
+        var controller = new SalariesController(db.Context);
+        var view = Assert.IsType<ViewResult>(await controller.Index(May.Month, May.Year));
+        var sheet = Assert.Single(Assert.IsType<List<SalarySheet>>(view.Model));
+
+        Assert.NotEqual(0, sheet.Id);
+        Assert.Equal("Ramesh", sheet.Staff!.Name);
+
+        await controller.MarkPaid(sheet.Id);
+        Assert.Equal(PaymentStatus.Paid, (await db.Context.SalarySheets.FindAsync(sheet.Id))!.Status);
+    }
+
     // ---------- Rent ----------
 
     [Fact]

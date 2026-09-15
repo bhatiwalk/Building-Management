@@ -48,7 +48,6 @@ ASPNETCORE_ENVIRONMENT=Production
 ASPNETCORE_URLS=http://127.0.0.1:5000
 ConnectionStrings__DefaultConnection=Data Source=/var/lib/building/buildingmanagement.db
 DataProtection__KeyPath=/var/lib/building/keys
-Seed__DemoData=false
 Seed__AdminEmail=$ADMIN_EMAIL
 Seed__AdminPassword=$ADMIN_PASSWORD
 EOF
