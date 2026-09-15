@@ -1,0 +1,135 @@
+@model BuildingManagement.Models.ViewModels.UsersIndexViewModel
+@{
+    ViewData["Title"] = "Users & Access";
+}
+
+<div class="page-header">
+    <h2>@L.T("Users & Access") <small class="text-muted fs-6">@L.T("Logins for tenants and staff")</small></h2>
+    <a asp-action="Create" class="btn btn-primary"><i class="bi bi-person-plus"></i> @L.T("New Login")</a>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row g-3 mb-3">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="stat-icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-shield-lock"></i></div>
+            <div>
+                <div class="stat-label">@L.T("Admins")</div>
+                <div class="stat-value">@Model.AdminCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="stat-icon bg-info bg-opacity-10 text-info"><i class="bi bi-person-workspace"></i></div>
+            <div>
+                <div class="stat-label">@L.T("Staff Logins")</div>
+                <div class="stat-value">@Model.StaffCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="stat-icon bg-success bg-opacity-10 text-success"><i class="bi bi-house-heart"></i></div>
+            <div>
+                <div class="stat-label">@L.T("Tenant Logins")</div>
+                <div class="stat-value">@Model.TenantCount</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="stat-icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-slash-circle"></i></div>
+            <div>
+                <div class="stat-label">@L.T("Blocked")</div>
+                <div class="stat-value">@Model.BlockedCount</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="card-title mb-3">@L.T("All Logins")</h5>
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>@L.T("Name")</th>
+                        <th>@L.T("Email")</th>
+                        <th>@L.T("Role")</th>
+                        <th>@L.T("Flat / Work")</th>
+                        <th>@L.T("Phone")</th>
+                        <th>@L.T("Status")</th>
+                        <th>@L.T("Action")</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model.Users)
+                    {
+                        <tr>
+                            <td><strong>@(string.IsNullOrWhiteSpace(u.FullName) ? "—" : u.FullName)</strong></td>
+                            <td>@u.Email</td>
+                            <td>
+                                @if (u.Role == "Admin") { <span class="badge bg-primary badge-status">@L.T("Admin")</span> }
+                                else if (u.Role == "Staff") { <span class="badge badge-info badge-status">@L.T("Staff")</span> }
+                                else if (u.Role == "Tenant") { <span class="badge badge-active badge-status">@L.T("Tenant")</span> }
+                                else { <span class="badge bg-secondary badge-status">@L.T("No Role")</span> }
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrWhiteSpace(u.FlatNumber)) { <text>@L.T("Flat") @u.FlatNumber</text> }
+                                else if (!string.IsNullOrWhiteSpace(u.StaffRole)) { <text>@u.StaffRole</text> }
+                                else { <text>—</text> }
+                            </td>
+                            <td>@(string.IsNullOrWhiteSpace(u.Phone) ? "—" : u.Phone)</td>
+                            <td>
+                                @if (u.IsLockedOut)
+                                {
+                                    <span class="badge bg-danger badge-status">@L.T("Blocked")</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-active badge-status">@L.T("Active")</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@u.Id" class="btn btn-sm btn-outline-primary" title="@L.T("Edit")"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="ToggleActive" asp-route-id="@u.Id" method="post" class="d-inline">
+                                    @if (u.IsLockedOut)
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-success" title="@L.T("Unblock")"><i class="bi bi-unlock"></i></button>
+                                    }
+                                    else
+                                    {
+                                        <button type="submit" class="btn btn-sm btn-outline-warning" title="@L.T("Block")"><i class="bi bi-lock"></i></button>
+                                    }
+                                </form>
+                                <form asp-action="Delete" asp-route-id="@u.Id" method="post" class="d-inline" onsubmit="return confirm('@L.T("Delete this login?")');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="@L.T("Delete")"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="text-muted small mb-0">
+            <i class="bi bi-info-circle"></i>
+            @L.T("Blocked users stay in the list but cannot log in. The last Admin cannot be blocked or deleted.")
+        </p>
+    </div>
+</div>

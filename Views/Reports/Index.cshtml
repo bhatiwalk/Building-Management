@@ -31,6 +31,7 @@
                 <h5 class="card-title text-success">@L.T("Income")</h5>
                 <table class="table">
                     <tbody>
+                        <tr class="text-muted"><td>@L.T("Rent Billed")</td><td class="text-end">@currency@Model.RentBilled.ToString("N0")</td></tr>
                         <tr><td>@L.T("Rent Collected")</td><td class="text-end">+@currency@Model.RentIncome.ToString("N0")</td></tr>
                         <tr><td>@L.T("Security Deposit (new)")</td><td class="text-end">+@currency@Model.DepositIncome.ToString("N0")</td></tr>
                         <tr class="fw-bold fs-5"><td>@L.T("Total Income")</td><td class="text-end text-success">@currency@Model.TotalIncome.ToString("N0")</td></tr>
@@ -65,7 +66,7 @@
         <div class="row g-3">
             <div class="col-md-6">
                 <div class="bg-success bg-opacity-10 p-4 rounded text-center">
-                    <div class="text-muted small">@L.T("Net Profit") (@Model.Month.ToString("MMMM yyyy"))</div>
+                    <div class="text-muted small">@L.T("Net Profit") (@Model.Month.ToString("MMMM yyyy")) — @L.T("cash basis")</div>
                     <div class="fw-bold small">@L.T("Income") @currency@Model.TotalIncome.ToString("N0") − @L.T("Expenses") @currency@Model.TotalExpense.ToString("N0")</div>
                     <div class="fs-2 fw-bold text-success">+@currency@Model.NetProfit.ToString("N0")</div>
                 </div>

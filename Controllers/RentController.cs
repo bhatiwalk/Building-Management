@@ -81,4 +81,33 @@ public class RentController : Controller
         await _db.SaveChangesAsync();
         return RedirectToAction(nameof(Index), new { month = payment.Month.Month, year = payment.Month.Year });
     }
+
+    /// <summary>
+    /// Removes a rent row — for a wrong entry, or for a flat that is no longer let.
+    /// A still-occupied flat gets a fresh empty row the next time the month is opened,
+    /// so this reads as "wipe this entry" rather than "never bill this flat again".
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var payment = await _db.RentPayments.FindAsync(id);
+        if (payment == null) return NotFound();
+
+        var month = payment.Month;
+        _db.RentPayments.Remove(payment);
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index), new { month = month.Month, year = month.Year });
+    }
+
+    /// <summary>Printable rent receipt for one paid month.</summary>
+    public async Task<IActionResult> Receipt(int id)
+    {
+        var payment = await _db.RentPayments
+            .Include(r => r.Flat)
+            .FirstOrDefaultAsync(r => r.Id == id);
+
+        if (payment == null) return NotFound();
+        return View(payment);
+    }
 }

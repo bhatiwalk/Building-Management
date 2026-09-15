@@ -156,7 +156,14 @@ namespace BuildingManagement.Data.Migrations
                     b.Property<string>("Notes")
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("WaterTankerId")
+                        .HasColumnType("INTEGER");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("WaterTankerId")
+                        .IsUnique()
+                        .HasFilter("\"WaterTankerId\" IS NOT NULL");
 
                     b.ToTable("Expenses");
                 });

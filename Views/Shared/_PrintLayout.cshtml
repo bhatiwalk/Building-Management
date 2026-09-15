@@ -1,0 +1,29 @@
+@using BuildingManagement.Services
+<!DOCTYPE html>
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@L.T(ViewData["Title"]?.ToString() ?? "Document") - @L.T("Sadguru Building Management")</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/print.css" asp-append-version="true" />
+</head>
+<body style="background:#eef1f6;">
+    <div class="container py-4">
+        <div class="d-flex justify-content-between align-items-center mb-3 no-print">
+            <a href="@ViewData["BackUrl"]" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-left"></i> @L.T("Back")
+            </a>
+            <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+                <i class="bi bi-printer"></i> @L.T("Print / Save as PDF")
+            </button>
+        </div>
+
+        @RenderBody()
+    </div>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

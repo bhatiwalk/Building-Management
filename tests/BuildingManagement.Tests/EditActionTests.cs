@@ -258,9 +258,8 @@ public class EditActionTests
     }
 
     [Fact]
-    public async Task Water_tanker_edit_does_not_create_a_duplicate_expense()
+    public async Task Water_tanker_edit_books_exactly_one_expense_when_it_turns_paid()
     {
-        // Only ToggleTankerPaid posts to Expenses; editing must stay silent.
         using var db = TestDatabase.CreateMigrated();
         db.Context.WaterTankers.Add(new WaterTanker { Date = new DateTime(2026, 5, 1), Amount = 900m });
         await db.Context.SaveChangesAsync();
@@ -273,6 +272,43 @@ public class EditActionTests
             TankerSize = 6000,
             Amount = 950m,
             PaymentStatus = PaymentStatus.Paid
+        });
+
+        var expense = Assert.Single(db.Context.Expenses);
+        Assert.Equal(950m, expense.Amount);
+        Assert.Equal(1, expense.WaterTankerId);
+    }
+
+    [Fact]
+    public async Task Water_tanker_edit_back_to_pending_takes_the_expense_away_again()
+    {
+        using var db = TestDatabase.CreateMigrated();
+        db.Context.WaterTankers.Add(new WaterTanker
+        {
+            Date = new DateTime(2026, 5, 1),
+            Amount = 900m,
+            PaymentStatus = PaymentStatus.Paid
+        });
+        await db.Context.SaveChangesAsync();
+
+        var controller = new WaterController(db.Context);
+        await controller.EditTanker(1, new WaterTanker
+        {
+            Id = 1,
+            Date = new DateTime(2026, 5, 1),
+            TankerSize = 6000,
+            Amount = 900m,
+            PaymentStatus = PaymentStatus.Paid
+        });
+        Assert.Single(db.Context.Expenses);
+
+        await controller.EditTanker(1, new WaterTanker
+        {
+            Id = 1,
+            Date = new DateTime(2026, 5, 1),
+            TankerSize = 6000,
+            Amount = 900m,
+            PaymentStatus = PaymentStatus.Pending
         });
 
         Assert.Empty(db.Context.Expenses);

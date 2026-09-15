@@ -1,0 +1,85 @@
+@model BuildingManagement.Models.RentPayment
+@{
+    ViewData["Title"] = "Rent Receipt";
+    Layout = "_PrintLayout";
+    ViewData["BackUrl"] = ViewData["BackUrl"] ?? Url.Action("Index", "Rent", new { month = Model.Month.Month, year = Model.Month.Year });
+    var currency = "₹";
+    var paid = Model.Status == RentStatus.Paid;
+}
+
+<div class="doc-sheet">
+    <div class="doc-header">
+        <div class="doc-brand">
+            @L.T("Sadguru Building Management")
+            <small>@L.T("Developed by Microkernel IT Services")</small>
+        </div>
+        <div class="doc-title">
+            @L.T("Rent Receipt")
+            <small>@L.T("Receipt No.") @(Model.TxnId ?? $"RNT-{Model.Id}")</small>
+        </div>
+    </div>
+
+    <div class="doc-meta">
+        <div><span>@L.T("Flat No."):</span> <strong>@Model.Flat?.FlatNumber</strong></div>
+        <div><span>@L.T("Month"):</span> <strong>@Model.Month.ToString("MMMM yyyy")</strong></div>
+        <div><span>@L.T("Tenant Name"):</span> <strong>@(Model.Flat?.TenantName ?? "—")</strong></div>
+        <div><span>@L.T("Paid Date"):</span> <strong>@(Model.PaidDate?.ToString("dd MMM yyyy") ?? "—")</strong></div>
+        <div><span>@L.T("Phone"):</span> <strong>@(Model.Flat?.Phone ?? "—")</strong></div>
+        <div><span>@L.T("Payment Method"):</span> <strong>@(paid ? Model.PaymentMethod : "—")</strong></div>
+    </div>
+
+    <table class="doc-table">
+        <thead>
+            <tr>
+                <th>@L.T("Description")</th>
+                <th class="amount">@L.T("Amount")</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    @L.T("Monthly Rent") — @L.T("Flat") @Model.Flat?.FlatNumber
+                    <br /><small class="text-muted">@Model.Month.ToString("MMMM yyyy")</small>
+                </td>
+                <td class="amount">@currency@Model.Amount.ToString("N2")</td>
+            </tr>
+            @if (!string.IsNullOrWhiteSpace(Model.Notes))
+            {
+                <tr>
+                    <td colspan="2"><small class="text-muted">@L.T("Notes"): @Model.Notes</small></td>
+                </tr>
+            }
+            <tr class="doc-total">
+                <td>@L.T("Total")</td>
+                <td class="amount">@currency@Model.Amount.ToString("N2")</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            @if (paid)
+            {
+                <span class="doc-stamp">@L.T("Paid")</span>
+            }
+            else
+            {
+                <span class="doc-stamp unpaid">@L.T("Not Paid")</span>
+            }
+        </div>
+        <div class="text-end">
+            <div class="text-muted small">@L.T("Amount in words")</div>
+            <strong>@BuildingManagement.Services.AmountInWords.Rupees(Model.Amount)</strong>
+        </div>
+    </div>
+
+    <div class="doc-sign">
+        <div>@L.T("Tenant Signature")</div>
+        <div>@L.T("For Sadguru Building Management")</div>
+    </div>
+
+    <div class="doc-note">
+        @L.T("This is a computer-generated receipt.")
+        @L.T("Printed on"): @DateTime.Now.ToString("dd MMM yyyy, HH:mm")
+    </div>
+</div>

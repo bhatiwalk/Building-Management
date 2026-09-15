@@ -49,7 +49,7 @@
 | **Connection string** | `Data Source=buildingmanagement.db` (Program.cs मध्ये; appsettings मधून Configurable) |
 | **Provider** | `Microsoft.EntityFrameworkCore.Sqlite` |
 | **DB create method** | `DbInitializer.MigrateAsync()` — EF Core migrations, startup वर auto apply (Program.cs) |
-| **Seeding** | `DbSeeder.cs` — start होताना demo data auto टाकते (फक्त पहिल्यांदा) |
+| **Seeding** | `DbSeeder.cs` — roles + पहिला Admin नेहमी; demo data फक्त `Seed:DemoData = true` असेल तर (Development) |
 | **Migrations** | `Data\Migrations\` — Model बदलल्यावर नवीन migration add करा (खाली बघा) |
 
 ### 🔄 Migrations वापरणे
@@ -80,7 +80,7 @@ dotnet ef database update
 | `WaterTankers` | पाणी टँकर entries |
 | `MunicipalWaterBills` | Municipal पाणी बिल |
 | `Complaints` | तक्रारी (status, priority) |
-| `Expenses` | खर्च (category-wise) |
+| `Expenses` | खर्च (category-wise). Tanker Paid केल्यावर येथे एक linked row येते (`WaterTankerId`) — Pending केल्यास निघून जाते |
 | `RentPayments` | भाडे जमा (per flat per month) |
 | `ParkingSlots` | Parking slot allocation |
 | `Visitors` | Visitor log (check-in/out) |
@@ -106,7 +106,8 @@ dotnet ef database update
 | 🏠 **Tenant (Flat 301)** | `tenant301@building.com` | `Tenant@301` | फक्त Flat 301 |
 | 🏠 **Tenant (Flat 302)** | `tenant302@building.com` | `Tenant@302` | फक्त Flat 302 |
 
-> Demo passwords are **not secure** — Production मध्ये बदला / हटवा.
+> ⚠️ हे demo logins **फक्त Development मध्ये** तयार होतात (`Seed:DemoData = true`).
+> Production मध्ये (`ASPNETCORE_ENVIRONMENT=Production`) यातला **एकही तयार होत नाही** — फक्त एक Admin login बनते (बघा § 11).
 > Pattern: `tenant{flat}@building.com` / `Tenant@{flat}` — प्रत्येक tenant फक्त स्वतःचं flat पाहू शकतो.
 
 ---
@@ -119,8 +120,10 @@ dotnet ef database update
 | **Dashboard** | DashboardController | `/Dashboard` | 👑 Admin |
 | **Flats** | FlatsController | `/Flats` | 👑 Admin |
 | **Rent Collection** | RentController | `/Rent` | 👑 Admin |
+| **Rent Receipt (print)** | RentController | `/Rent/Receipt/{id}` | 👑 Admin |
 | **Staff** | StaffController | `/Staff` | 👑 Admin |
 | **Salary Sheets** | SalariesController | `/Salaries` | 👑 Admin |
+| **Salary Slip (print)** | SalariesController | `/Salaries/Slip/{id}` | 👑 Admin |
 | **Water** | WaterController | `/Water` | 👑 Admin |
 | **Complaints** | ComplaintsController | `/Complaints` | 👑 Admin |
 | **Expenses** | ExpensesController | `/Expenses` | 👑 Admin |
@@ -129,8 +132,10 @@ dotnet ef database update
 | **Vendors** | VendorsController | `/Vendors` | 👑 Admin |
 | **Notice Board** | NoticesController | `/Notices` | 👑 Admin |
 | **Monthly Report** | ReportsController | `/Reports` | 👑 Admin |
+| **Users & Access** | UsersController | `/Users` | 👑 Admin |
 | **Staff Portal** | StaffPortalController | `/StaffPortal` | 🛠 Staff |
 | **Tenant Portal** | TenantPortalController | `/TenantPortal` | 🏠 Tenant |
+| **My Receipt (print)** | TenantPortalController | `/TenantPortal/Receipt/{id}` | 🏠 Tenant |
 
 ---
 
@@ -140,7 +145,8 @@ dotnet ef database update
 D:\Building Management\BuildingManagement\
 ├── Program.cs                     # Startup + DI + Identity + DB config
 ├── BuildingManagement.csproj      # Packages
-├── appsettings.json               # Settings (logging)
+├── appsettings.json               # Connection string, Seed:*, logging
+├── keys\                          # Data Protection keys (git मध्ये नाही)
 ├── buildingmanagement.db          # SQLite DB (auto-created)
 ├── Controllers\
 │   ├── AccountController.cs       # Login/Logout
@@ -157,13 +163,15 @@ D:\Building Management\BuildingManagement\
 │   ├── VendorsController.cs
 │   ├── NoticesController.cs
 │   ├── ReportsController.cs
+│   ├── UsersController.cs         # Users & Access (logins, roles, block)
 │   ├── StaffPortalController.cs   # Staff role
 │   ├── TenantPortalController.cs  # Tenant role
 │   └── HomeController.cs          # Role-based redirect
 ├── Data\
 │   ├── ApplicationDbContext.cs    # DbContext + tables
 │   ├── DbInitializer.cs           # Startup migration + legacy DB baseline
-│   ├── DbSeeder.cs                # Demo data seeding
+│   ├── DbSeeder.cs                # Roles + first Admin, demo data (dev only)
+│   ├── SeedOptions.cs             # Seeding switches (Seed:* config)
 │   └── Migrations\                # EF Core migrations
 ├── Models\
 │   ├── ApplicationUser.cs         # Identity user (+FlatNumber, StaffRole)
@@ -174,12 +182,18 @@ D:\Building Management\BuildingManagement\
 ├── Views\                         # All Razor views (Marathi UI)
 ├── wwwroot\
 │   ├── css\site.css               # Custom theme (sidebar layout)
+│   ├── css\print.css              # Print / PDF + receipt & slip styling
 │   ├── js\site.js
 │   └── lib\bootstrap + jquery     # Local frontend libs
 ├── tests\BuildingManagement.Tests\  # xUnit test project
 │   ├── TestDatabase.cs            # In-memory SQLite fixture
 │   ├── MigrationTests.cs          # Migrations + schema-drift guard
 │   ├── EditActionTests.cs         # Edit actions (field preservation)
+│   ├── UserManagementTests.cs     # Users & Access (roles, passwords, blocking)
+│   ├── SeedingTests.cs            # Production vs demo seeding
+│   ├── DeleteAndReportTests.cs    # Rent/Salary/Water delete + cash-basis report
+│   ├── TenantReceiptTests.cs      # Tenant sees only their own receipt
+│   ├── AmountInWordsTests.cs      # Lakh / crore spelling on receipts
 │   └── ExistingBehaviourTests.cs  # Rent / Parking / Water regressions
 └── Properties\launchSettings.json # Ports / profiles
 ```
@@ -197,11 +211,55 @@ dotnet test tests/BuildingManagement.Tests
 | `MigrationTests.cs` | सर्व tables तयार होतात, pending migration नाही, model आणि migrations एकसारखे आहेत, जुनी DB baseline होते आणि data टिकतो |
 | `EditActionTests.cs` | नवीन Edit actions — fields update होतात आणि `CreatedAt` / `PostedAt` / `CheckIn` सारखी fields wipe होत नाहीत |
 | `ExistingBehaviourTests.cs` | Rent MarkPaid/MarkPending, per-flat-per-month unique rule, Complaint resolve date, Parking release, Water tanker → Expense posting |
+| `UserManagementTests.cs` | Users & Access — tenant/staff login तयार होणे, role बदल, password reset + rollback, block/unblock, शेवटचा Admin सुरक्षित राहणे |
+| `DeleteAndReportTests.cs` | Rent / Salary / Water चे Delete, tanker सोबत त्याचा खर्चही निघणे, आणि Report मध्यе फक्त प्रत्यक्ष जमा भाडे उत्पन्न धरले जाणे |
+| `TenantReceiptTests.cs` | रहिवासी फक्त स्वतःची पावती उघडू शकतो — दुसर्या फ्लॅटची नाही |
+| `AmountInWordsTests.cs` | पावतीवरील अक्षरी रक्कम — लाख / कोटी गट, पैसे, rounding |
 
 Tests खरी SQLite (in-memory) वापरतात, त्यामुळे unique index आणि migrations प्रत्यक्ष चालतात.
 
 ---
 
+## 6c. Users & Access — नवीन tenant / staff ला login देणे 👤
+
+`/Users` (फक्त Admin) — sidebar मध्ये **Settings → Users & Access**.
+
+| काम | कसं |
+|---|---|
+| **नवीन रहिवासी आला** | `New Login` → Role = **Tenant** → Flat dropdown मधून त्याचा फ्लॅट निवडा → email + password द्या. तो login केल्यावर फक्त **त्याचाच** फ्लॅट बघू शकतो. |
+| **नवीन कर्मचारी आला** | `New Login` → Role = **Staff** → Staff Role (Watchman / Sweeper …) निवडा. त्याला Staff Portal दिसतो, पैशाचा data नाही. |
+| **दुसरा Admin हवा** | Role = **Admin** — सगळे modules दिसतात. |
+| **Password विसरला** | `Edit` → *Reset Password* मध्ये नवीन password टाका (रिकामे सोडलं तर जुनाच राहतो). |
+| **रहिवासी सोडून गेला** | 🔒 **Block** करा — login बंद होतो पण record राहतो. परत आला तर **Unblock**. |
+| **कायमचं काढायचं** | 🗑 **Delete**. |
+| **फ्लॅट / role बदलला** | `Edit` → Role किंवा Flat बदला. Tenant → Staff केल्यावर flat link आपोआप निघतो. |
+
+**Safety rules (code मध्ये enforced):**
+- Tenant login ला **flat अनिवार्य** — नाहीतर save होत नाही.
+- स्वतःचं login स्वतः **block / delete करता येत नाही**.
+- **शेवटचा Admin** block, delete किंवा demote होत नाही — system कधीच admin-less होत नाही.
+- Blocked user ला login page वर स्पष्ट मराठी message दिसतो.
+- नवीन password reject झाला (खूप छोटा) तर **जुना password तसाच चालू राहतो**.
+
+> Flat आधी `/Flats` मध्ये तयार करा — मग तो dropdown मध्ये दिसेल.
+
+---
+
+## 6d. Print / PDF 🖨️
+
+PDF साठी कुठलीही extra library नाही — **browser च PDF engine** आहे (`Ctrl+P` → *Save as PDF*). त्यामुळे मराठी मजकूर PDF मध्ये सुद्धा तसाच व्यवस्थित येतो.
+
+| कुठून | काय मिळतं |
+|---|---|
+| `/Rent` → 🖨 button (Paid rows) | **भाडे पावती** — flat, किरायेदार, महिना, रक्कम, अक्षरी रक्कम, PAID शिक्का, सह्यांच्या जागा |
+| `/TenantPortal` → "माझी पावती" | रहिवाशाची **स्वतःची** पावती (दुसऱ्याची `id` टाकली तरी उघडत नाही) |
+| `/Salaries` → 🖨 button | **पगार पत्रक** — basic, deduction, net pay, अक्षरी रक्कम |
+| `/Reports` → *PDF Download* | पूर्ण मासिक अहवाल (print मध्ये sidebar/buttons गायब होतात) |
+
+`wwwroot/css/print.css` — A4 margins, sidebar/topbar/buttons लपवते, tables पानांमध्ये तुटत नाहीत, table headers प्रत्येक पानावर पुन्हा येतात.
+अक्षरी रक्कम [AmountInWords.cs](Services/AmountInWords.cs) — भारतीय **लाख / कोटी** पद्धत, नेहमी English मध्ये (पावतीची प्रथा).
+
+---
 
 ## 7. Role-Based Access (Access Control) 🔒
 
@@ -251,15 +309,101 @@ Login redirect `AccountController.Login` मध्ये role नुसार �
 
 ---
 
-## 11. Deploy (Production) 🚢
+## 11. Deploy (Production / VPS) 🚢
 
-- **Simple:** Railway / Render — `dotnet publish` करून file upload
-- **Proper:** Azure App Service — SQLite → SQL Server/LocalDB बदलायचा असेल तर connection string बदला
-- **Publish command:**
-  ```
-  dotnet publish -c Release -o ./publish
-  ```
-- **Important:** Production मध्ये demo passwords हटवा + `ASPNETCORE_ENVIRONMENT=Production` सेट करा (https redirect auto सुरू होईल).
+> ✅ **Ready scripts:** [`deploy/`](deploy/) folder — पूर्ण step-by-step guide [`deploy/DEPLOY.md`](deploy/DEPLOY.md). एका command मध्ये setup: `sudo bash deploy/setup-server.sh yourdomain.com owner@email`
+
+### Production मध्ये app आपोआप काय वेगळं करते
+
+`ASPNETCORE_ENVIRONMENT=Production` असल्यावर:
+
+| गोष्ट | वर्तन |
+|---|---|
+| **Demo data** | तयार होत नाही — कोरी DB. Flats / Staff / tenants तुम्ही स्वतः टाका |
+| **Demo passwords** | `Admin@123`, `Tenant@101` … एकही तयार होत नाही |
+| **पहिला Admin** | `Seed:AdminPassword` दिला नसेल तर **random strong password** तयार होतो व log मध्ये एकदाच छापला जातो |
+| **Auth keys** | `keys/` folder मध्ये persist — restart / deploy नंतरही users logged-in राहतात |
+| **Reverse proxy** | `X-Forwarded-Proto` / `X-Forwarded-For` ओळखले जातात — Nginx मागे https बरोबर चालतं |
+| **DB path** | relative असला तरी content root पासून absolute होतो — systemd चा working dir बदलला तरी DB हरवत नाही |
+
+### ⚙️ Configuration keys
+
+| Key | Env var | डीफॉल्ट | काम |
+|---|---|---|---|
+| `ConnectionStrings:DefaultConnection` | `ConnectionStrings__DefaultConnection` | `Data Source=buildingmanagement.db` | SQLite file |
+| `Seed:DemoData` | `Seed__DemoData` | Dev `true`, Prod `false` | डेमो डेटा |
+| `Seed:AdminEmail` | `Seed__AdminEmail` | `admin@building.com` | पहिला Admin |
+| `Seed:AdminPassword` | `Seed__AdminPassword` | (random → log मध्ये) | त्याचा password |
+| `DataProtection:KeyPath` | `DataProtection__KeyPath` | `<app>/keys` | Auth key folder |
+
+### 🚀 VPS steps (Ubuntu 22.04 + Nginx)
+
+**1. Publish (तुमच्या PC वर):**
+```bash
+dotnet publish -c Release -o ./publish
+```
+
+**2. VPS वर runtime + nginx:**
+```bash
+sudo apt update && sudo apt install -y aspnetcore-runtime-8.0 nginx
+```
+
+**3. Files copy:**
+```bash
+scp -r ./publish/* root@YOUR_VPS_IP:/var/www/building/
+```
+
+**4. systemd service** — `/etc/systemd/system/building.service`:
+```ini
+[Unit]
+Description=Building Management
+[Service]
+WorkingDirectory=/var/www/building
+ExecStart=/usr/bin/dotnet /var/www/building/BuildingManagement.dll
+Restart=always
+User=www-data
+Environment=ASPNETCORE_ENVIRONMENT=Production
+Environment=ASPNETCORE_URLS=http://127.0.0.1:5000
+Environment=Seed__AdminEmail=owner@yourbuilding.com
+Environment=Seed__AdminPassword=<एक मजबूत password>
+[Install]
+WantedBy=multi-user.target
+```
+```bash
+sudo chown -R www-data:www-data /var/www/building && sudo systemctl enable --now building
+```
+
+> `Seed__AdminPassword` न दिल्यास generated password इथे मिळेल:
+> `sudo journalctl -u building | grep "First Admin login"`
+
+**5. Nginx reverse proxy** — `/etc/nginx/sites-available/building`:
+```nginx
+server {
+    listen 80;
+    server_name yourdomain.com;
+    location / {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+```bash
+sudo ln -s /etc/nginx/sites-available/building /etc/nginx/sites-enabled/ && sudo nginx -t && sudo systemctl reload nginx
+```
+
+**6. Free SSL:**
+```bash
+sudo apt install -y certbot python3-certbot-nginx && sudo certbot --nginx -d yourdomain.com
+```
+
+**7. DB backup (रोज रात्री 2 वाजता):**
+```bash
+sudo mkdir -p /root/backup && echo '0 2 * * * cp /var/www/building/buildingmanagement.db /root/backup/bm-$(date +\%F).db' | sudo crontab -
+```
+
+> ⚠️ `keys/` folder कधीही delete करू नका आणि git मध्ये push करू नका — तो machine secret आहे. Delete केला तर सगळे logged-in users बाहेर पडतील.
 
 ---
 

@@ -57,6 +57,12 @@ public class AccountController : Controller
             return RedirectToAction("Index", "Dashboard");
         }
 
+        if (result.IsLockedOut)
+        {
+            ModelState.AddModelError(string.Empty, "हे खाते ब्लॉक केले आहे. प्रशासकाशी संपर्क साधा.");
+            return View();
+        }
+
         ModelState.AddModelError(string.Empty, "चुकीचे ईमेल / पासवर्ड. पुन्हा प्रयत्न करा.");
         return View();
     }
@@ -67,15 +73,6 @@ public class AccountController : Controller
     {
         await _signInManager.SignOutAsync();
         return RedirectToAction(nameof(Login));
-    }
-
-    private IActionResult RedirectToLocal(string? returnUrl)
-    {
-        if (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl))
-        {
-            return Redirect(returnUrl);
-        }
-        return RedirectToAction("Index", "Dashboard");
     }
 
     public IActionResult AccessDenied() => View();

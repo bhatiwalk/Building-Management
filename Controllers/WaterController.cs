@@ -38,6 +38,9 @@ public class WaterController : Controller
         {
             _db.WaterTankers.Add(tanker);
             await _db.SaveChangesAsync();
+            // Needs the saved Id, so book the expense in a second pass.
+            await SyncTankerExpenseAsync(tanker);
+            await _db.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
         return View(tanker);
@@ -79,15 +82,7 @@ public class WaterController : Controller
         if (tanker != null)
         {
             tanker.PaymentStatus = tanker.PaymentStatus == PaymentStatus.Paid ? PaymentStatus.Pending : PaymentStatus.Paid;
-            await _db.SaveChangesAsync();
-            _db.Expenses.Add(new Expense
-            {
-                Date = tanker.Date,
-                Category = ExpenseCategory.Water,
-                Description = $"Tanker — {tanker.TankerSize}L ({tanker.DriverName})",
-                Amount = tanker.Amount,
-                HasBill = tanker.PaymentStatus == PaymentStatus.Paid
-            });
+            await SyncTankerExpenseAsync(tanker);
             await _db.SaveChangesAsync();
         }
         return RedirectToAction(nameof(Index));
@@ -118,8 +113,81 @@ public class WaterController : Controller
         tanker.Amount = input.Amount;
         tanker.PaymentStatus = input.PaymentStatus;
 
+        await SyncTankerExpenseAsync(tanker);
         await _db.SaveChangesAsync();
         return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>Removes a tanker along with the expense it booked.</summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteTanker(int id)
+    {
+        var tanker = await _db.WaterTankers.FindAsync(id);
+        if (tanker != null)
+        {
+            var expense = await _db.Expenses.FirstOrDefaultAsync(e => e.WaterTankerId == id);
+            if (expense != null)
+            {
+                _db.Expenses.Remove(expense);
+            }
+
+            _db.WaterTankers.Remove(tanker);
+            await _db.SaveChangesAsync();
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteBill(int id)
+    {
+        var bill = await _db.MunicipalWaterBills.FindAsync(id);
+        if (bill != null)
+        {
+            _db.MunicipalWaterBills.Remove(bill);
+            await _db.SaveChangesAsync();
+        }
+        return RedirectToAction(nameof(Index));
+    }
+
+    /// <summary>
+    /// A paid tanker gets exactly one Water expense; an unpaid one gets none.
+    /// Called after every change so repeated toggles cannot double-count the cost
+    /// in the Dashboard and the Monthly Report.
+    /// </summary>
+    private async Task SyncTankerExpenseAsync(WaterTanker tanker)
+    {
+        var expense = await _db.Expenses.FirstOrDefaultAsync(e => e.WaterTankerId == tanker.Id);
+
+        if (tanker.PaymentStatus != PaymentStatus.Paid)
+        {
+            if (expense != null)
+            {
+                _db.Expenses.Remove(expense);
+            }
+            return;
+        }
+
+        var description = $"Tanker — {tanker.TankerSize}L ({tanker.DriverName})";
+
+        if (expense == null)
+        {
+            _db.Expenses.Add(new Expense
+            {
+                Date = tanker.Date,
+                Category = ExpenseCategory.Water,
+                Description = description,
+                Amount = tanker.Amount,
+                HasBill = true,
+                WaterTankerId = tanker.Id
+            });
+            return;
+        }
+
+        expense.Date = tanker.Date;
+        expense.Description = description;
+        expense.Amount = tanker.Amount;
     }
 
     public async Task<IActionResult> EditBill(int? id)

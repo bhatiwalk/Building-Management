@@ -1,0 +1,103 @@
+@model BuildingManagement.Models.ViewModels.EditUserViewModel
+@{
+    ViewData["Title"] = "Edit Login";
+    var flats = ViewBag.Flats as List<string> ?? new List<string>();
+}
+
+<div class="page-header">
+    <h2>@L.T("Edit Login") — @Model.Email</h2>
+    <a asp-action="Index" class="btn btn-outline-secondary">@L.T("Back")</a>
+</div>
+
+<div class="card p-4" style="max-width: 760px;">
+    <form asp-action="Edit" asp-route-id="@Model.Id">
+        <input type="hidden" asp-for="Id" />
+        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+        @if (Model.IsLockedOut)
+        {
+            <div class="alert alert-warning py-2">
+                <i class="bi bi-lock"></i> @L.T("This login is blocked right now.")
+            </div>
+        }
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="FullName" class="form-label">@L.T("Full Name")</label>
+                <input asp-for="FullName" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Email" class="form-label">@L.T("Email")</label>
+                <input asp-for="Email" class="form-control" />
+                <span asp-validation-for="Email" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Phone" class="form-label">@L.T("Phone")</label>
+                <input asp-for="Phone" class="form-control" />
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Role" class="form-label">@L.T("Role")</label>
+                <select asp-for="Role" class="form-select" id="roleSelect">
+                    <option value="Tenant">@L.T("Tenant")</option>
+                    <option value="Staff">@L.T("Staff")</option>
+                    <option value="Admin">@L.T("Admin")</option>
+                </select>
+                <span asp-validation-for="Role" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 role-field" data-role="Tenant">
+                <label asp-for="FlatNumber" class="form-label">@L.T("Flat No.")</label>
+                <select asp-for="FlatNumber" class="form-select">
+                    <option value="">-- @L.T("Select Flat") --</option>
+                    @foreach (var f in flats)
+                    {
+                        <option value="@f">@f</option>
+                    }
+                </select>
+                <span asp-validation-for="FlatNumber" class="text-danger"></span>
+            </div>
+            <div class="col-md-6 role-field" data-role="Staff">
+                <label asp-for="StaffRole" class="form-label">@L.T("Staff Role")</label>
+                <select asp-for="StaffRole" class="form-select">
+                    <option>Watchman</option><option>Sweeper</option><option>Lift Operator</option>
+                    <option>Plumber</option><option>Electrician</option><option>Gardener</option><option>Other</option>
+                </select>
+            </div>
+        </div>
+
+        <hr class="my-4" />
+        <h6 class="mb-3">@L.T("Reset Password") <small class="text-muted">@L.T("(leave blank to keep the old one)")</small></h6>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="NewPassword" class="form-label">@L.T("New Password")</label>
+                <input asp-for="NewPassword" class="form-control" type="password" autocomplete="new-password" />
+                <span asp-validation-for="NewPassword" class="text-danger"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ConfirmNewPassword" class="form-label">@L.T("Confirm New Password")</label>
+                <input asp-for="ConfirmNewPassword" class="form-control" type="password" autocomplete="new-password" />
+                <span asp-validation-for="ConfirmNewPassword" class="text-danger"></span>
+            </div>
+        </div>
+
+        <div class="mt-4 d-flex justify-content-end gap-2">
+            <a asp-action="Index" class="btn btn-outline-secondary">@L.T("Cancel")</a>
+            <button type="submit" class="btn btn-primary">@L.T("Save")</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            var select = document.getElementById('roleSelect');
+            function sync() {
+                document.querySelectorAll('.role-field').forEach(function (el) {
+                    el.style.display = el.dataset.role === select.value ? '' : 'none';
+                });
+            }
+            select.addEventListener('change', sync);
+            sync();
+        })();
+    </script>
+}

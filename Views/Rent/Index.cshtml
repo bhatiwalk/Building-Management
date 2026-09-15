@@ -79,7 +79,7 @@
                             <td>@(p.PaidDate.HasValue ? p.PaymentMethod : "—")</td>
                             <td>@(p.PaidDate?.ToString("dd MMM yyyy") ?? "—")</td>
                             <td>@(p.TxnId ?? "—")</td>
-                            <td>
+                            <td class="text-nowrap">
                                 @if (p.Status != RentStatus.Paid)
                                 {
                                     <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#collect-@p.Id">@L.T("Collect")</button>
@@ -89,7 +89,11 @@
                                     <form asp-action="MarkPending" asp-route-id="@p.Id" method="post" class="d-inline">
                                         <button type="submit" class="btn btn-sm btn-outline-secondary">@L.T("Mark Pending")</button>
                                     </form>
+                                    <a asp-action="Receipt" asp-route-id="@p.Id" class="btn btn-sm btn-outline-dark" title="@L.T("Receipt / PDF")"><i class="bi bi-printer"></i></a>
                                 }
+                                <form asp-action="Delete" asp-route-id="@p.Id" method="post" class="d-inline" onsubmit="return confirm('@L.T("Delete this rent entry?")');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="@L.T("Delete")"><i class="bi bi-trash"></i></button>
+                                </form>
                             </td>
                         </tr>
                         if (p.Status != RentStatus.Paid)

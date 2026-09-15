@@ -51,4 +51,11 @@ public class Expense
     public bool HasBill { get; set; }
 
     public string? Notes { get; set; }
+
+    /// <summary>
+    /// Set when this expense was booked automatically from a water tanker, so the
+    /// pair stays in step: marking the tanker unpaid removes the expense again and
+    /// editing the tanker keeps the amount right, instead of piling up duplicates.
+    /// </summary>
+    public int? WaterTankerId { get; set; }
 }

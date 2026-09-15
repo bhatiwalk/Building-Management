@@ -3,7 +3,13 @@ namespace BuildingManagement.Models.ViewModels;
 public class ReportViewModel
 {
     public DateTime Month { get; set; }
+
+    /// <summary>What the flats were billed for the month (every rent row).</summary>
+    public decimal RentBilled { get; set; }
+
+    /// <summary>What actually came in — only rows marked Paid. This is the income.</summary>
     public decimal RentIncome { get; set; }
+
     public decimal DepositIncome { get; set; }
     public decimal TotalIncome { get; set; }
     public decimal StaffSalary { get; set; }

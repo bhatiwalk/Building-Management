@@ -73,4 +73,33 @@ public class SalariesController : Controller
         }
         return RedirectToAction(nameof(Index), new { month = sheet?.Month.Month, year = sheet?.Month.Year });
     }
+
+    /// <summary>
+    /// Removes a salary sheet — for a wrong entry, or for someone who did not work
+    /// that month. Staff still on the payroll get a fresh sheet the next time the
+    /// month is opened.
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Delete(int id)
+    {
+        var sheet = await _db.SalarySheets.FindAsync(id);
+        if (sheet == null) return NotFound();
+
+        var month = sheet.Month;
+        _db.SalarySheets.Remove(sheet);
+        await _db.SaveChangesAsync();
+        return RedirectToAction(nameof(Index), new { month = month.Month, year = month.Year });
+    }
+
+    /// <summary>Printable salary slip for one staff member and month.</summary>
+    public async Task<IActionResult> Slip(int id)
+    {
+        var sheet = await _db.SalarySheets
+            .Include(s => s.Staff)
+            .FirstOrDefaultAsync(s => s.Id == id);
+
+        if (sheet == null) return NotFound();
+        return View(sheet);
+    }
 }

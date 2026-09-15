@@ -52,13 +52,17 @@
                                 { <span class="badge badge-paid badge-status">@L.T("✓ Paid")</span> }
                                 else { <span class="badge badge-pending badge-status">@L.T("Pending")</span> }
                             </td>
-                            <td>
+                            <td class="text-nowrap">
                                 @if (s.Status == BuildingManagement.Models.PaymentStatus.Pending)
                                 {
-                                    <form asp-action="MarkPaid" asp-route-id="@s.Id" method="post">
+                                    <form asp-action="MarkPaid" asp-route-id="@s.Id" method="post" class="d-inline">
                                         <button type="submit" class="btn btn-sm btn-outline-success">@L.T("Pay Salary")</button>
                                     </form>
                                 }
+                                <a asp-action="Slip" asp-route-id="@s.Id" class="btn btn-sm btn-outline-dark" title="@L.T("Salary Slip / PDF")"><i class="bi bi-printer"></i></a>
+                                <form asp-action="Delete" asp-route-id="@s.Id" method="post" class="d-inline" onsubmit="return confirm('@L.T("Delete this salary sheet?")');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="@L.T("Delete")"><i class="bi bi-trash"></i></button>
+                                </form>
                             </td>
                         </tr>
                     }

@@ -1,0 +1,86 @@
+@model BuildingManagement.Models.SalarySheet
+@{
+    ViewData["Title"] = "Salary Slip";
+    Layout = "_PrintLayout";
+    ViewData["BackUrl"] = Url.Action("Index", "Salaries", new { month = Model.Month.Month, year = Model.Month.Year });
+    var currency = "₹";
+    var paid = Model.Status == PaymentStatus.Paid;
+}
+
+<div class="doc-sheet">
+    <div class="doc-header">
+        <div class="doc-brand">
+            @L.T("Sadguru Building Management")
+            <small>@L.T("Developed by Microkernel IT Services")</small>
+        </div>
+        <div class="doc-title">
+            @L.T("Salary Slip")
+            <small>@Model.Month.ToString("MMMM yyyy")</small>
+        </div>
+    </div>
+
+    <div class="doc-meta">
+        <div><span>@L.T("Name"):</span> <strong>@(Model.Staff?.Name ?? "—")</strong></div>
+        <div><span>@L.T("Month"):</span> <strong>@Model.Month.ToString("MMMM yyyy")</strong></div>
+        <div><span>@L.T("Role"):</span> <strong>@(Model.Staff?.Role ?? "—")</strong></div>
+        <div><span>@L.T("Date Paid"):</span> <strong>@(Model.DatePaid?.ToString("dd MMM yyyy") ?? "—")</strong></div>
+        <div><span>@L.T("Phone"):</span> <strong>@(Model.Staff?.Phone ?? "—")</strong></div>
+        <div><span>@L.T("Join Date"):</span> <strong>@(Model.Staff?.JoinDate.ToString("dd MMM yyyy") ?? "—")</strong></div>
+    </div>
+
+    <table class="doc-table">
+        <thead>
+            <tr>
+                <th>@L.T("Description")</th>
+                <th class="amount">@L.T("Amount")</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>@L.T("Basic Salary")</td>
+                <td class="amount">@currency@Model.BasicSalary.ToString("N2")</td>
+            </tr>
+            <tr>
+                <td>@L.T("Deductions")</td>
+                <td class="amount">− @currency@Model.Deductions.ToString("N2")</td>
+            </tr>
+            @if (!string.IsNullOrWhiteSpace(Model.Notes))
+            {
+                <tr>
+                    <td colspan="2"><small class="text-muted">@L.T("Notes"): @Model.Notes</small></td>
+                </tr>
+            }
+            <tr class="doc-total">
+                <td>@L.T("Net Pay")</td>
+                <td class="amount">@currency@Model.NetPay.ToString("N2")</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            @if (paid)
+            {
+                <span class="doc-stamp">@L.T("Paid")</span>
+            }
+            else
+            {
+                <span class="doc-stamp unpaid">@L.T("Not Paid")</span>
+            }
+        </div>
+        <div class="text-end">
+            <div class="text-muted small">@L.T("Amount in words")</div>
+            <strong>@BuildingManagement.Services.AmountInWords.Rupees(Model.NetPay)</strong>
+        </div>
+    </div>
+
+    <div class="doc-sign">
+        <div>@L.T("Staff Signature")</div>
+        <div>@L.T("For Sadguru Building Management")</div>
+    </div>
+
+    <div class="doc-note">
+        @L.T("This is a computer-generated salary slip.")
+        @L.T("Printed on"): @DateTime.Now.ToString("dd MMM yyyy, HH:mm")
+    </div>
+</div>

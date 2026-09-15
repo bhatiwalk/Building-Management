@@ -66,8 +66,11 @@
                             </td>
                             <td>
                                 <a asp-action="EditBill" asp-route-id="@b.Id" class="btn btn-sm btn-outline-primary d-inline-block mb-1"><i class="bi bi-pencil"></i></a>
-                                <form asp-action="ToggleBillPaid" asp-route-id="@b.Id" method="post">
+                                <form asp-action="ToggleBillPaid" asp-route-id="@b.Id" method="post" class="d-inline">
                                     <button type="submit" class="btn btn-sm btn-outline-secondary">@L.T("Toggle")</button>
+                                </form>
+                                <form asp-action="DeleteBill" asp-route-id="@b.Id" method="post" class="d-inline" onsubmit="return confirm('@L.T("Delete this water bill?")');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="@L.T("Delete")"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>
                         </tr>
@@ -99,8 +102,11 @@
                             </td>
                             <td>
                                 <a asp-action="EditTanker" asp-route-id="@t.Id" class="btn btn-sm btn-outline-primary d-inline-block mb-1"><i class="bi bi-pencil"></i></a>
-                                <form asp-action="ToggleTankerPaid" asp-route-id="@t.Id" method="post">
+                                <form asp-action="ToggleTankerPaid" asp-route-id="@t.Id" method="post" class="d-inline">
                                     <button type="submit" class="btn btn-sm btn-outline-secondary">@L.T("Toggle")</button>
+                                </form>
+                                <form asp-action="DeleteTanker" asp-route-id="@t.Id" method="post" class="d-inline" onsubmit="return confirm('@L.T("Delete this tanker entry? Its expense is removed too.")');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="@L.T("Delete")"><i class="bi bi-trash"></i></button>
                                 </form>
                             </td>
                         </tr>

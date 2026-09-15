@@ -1,0 +1,239 @@
+/* Printing / "Save as PDF".
+   The browser is the PDF engine here, which also means Devanagari renders with the
+   same font it shows on screen — no embedded font juggling. */
+
+@page {
+  size: A4;
+  margin: 14mm;
+}
+
+@media print {
+  /* Chrome/Edge drop background fills by default; these are the ones that carry meaning. */
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body {
+    background: #fff !important;
+    font-size: 11pt;
+  }
+
+  /* Chrome for anything that only makes sense on screen. */
+  .no-print,
+  .sidebar,
+  .topbar,
+  .app-footer,
+  .btn,
+  .modal,
+  .modal-backdrop,
+  form.d-inline-flex {
+    display: none !important;
+  }
+
+  /* Unwrap the app shell so the content owns the page. */
+  .app-layout,
+  .app-main,
+  .content {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .card {
+    border: 1px solid #d0d0d0 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .table-responsive {
+    overflow: visible !important;
+  }
+
+  table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+  }
+
+  thead {
+    display: table-header-group; /* repeat headers across pages */
+  }
+
+  tr,
+  img {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  a[href]::after {
+    content: ""; /* no URL clutter after links */
+  }
+
+  /* The on-screen page title is hidden with the topbar, so print views carry
+     their own header — see _PrintLayout.cshtml and .print-only. */
+  .print-only {
+    display: block !important;
+  }
+
+  .page-break {
+    break-before: page;
+    page-break-before: always;
+  }
+}
+
+/* Hidden on screen, shown on paper. */
+.print-only {
+  display: none;
+}
+
+/* ---------- Documents (receipt / salary slip) ---------- */
+
+.doc-sheet {
+  max-width: 780px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 2rem 2.25rem;
+  border: 1px solid #e2e5ea;
+  border-radius: 0.75rem;
+}
+
+.doc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  border-bottom: 2px solid #1e2a4a;
+  padding-bottom: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.doc-brand {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1e2a4a;
+  line-height: 1.25;
+}
+
+.doc-brand small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.doc-title {
+  text-align: right;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #1e2a4a;
+}
+
+.doc-title small {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #6b7280;
+}
+
+.doc-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4rem 1.5rem;
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+}
+
+.doc-meta span {
+  color: #6b7280;
+}
+
+.doc-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1.25rem;
+}
+
+.doc-table th,
+.doc-table td {
+  padding: 0.55rem 0.6rem;
+  border-bottom: 1px solid #e5e7eb;
+  text-align: left;
+}
+
+.doc-table th {
+  background: #f4f6f9;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #4b5563;
+}
+
+.doc-table .amount {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.doc-total td {
+  border-top: 2px solid #1e2a4a;
+  border-bottom: none;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.doc-stamp {
+  display: inline-block;
+  border: 2px solid #16a34a;
+  color: #16a34a;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.3rem 0.9rem;
+  border-radius: 0.35rem;
+  transform: rotate(-4deg);
+}
+
+.doc-stamp.unpaid {
+  border-color: #dc2626;
+  color: #dc2626;
+}
+
+.doc-sign {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  margin-top: 3rem;
+  font-size: 0.85rem;
+  color: #4b5563;
+}
+
+.doc-sign div {
+  border-top: 1px solid #9ca3af;
+  padding-top: 0.35rem;
+  min-width: 190px;
+  text-align: center;
+}
+
+.doc-note {
+  margin-top: 1.5rem;
+  font-size: 0.78rem;
+  color: #6b7280;
+  border-top: 1px dashed #d1d5db;
+  padding-top: 0.6rem;
+}
+
+@media print {
+  .doc-sheet {
+    max-width: none;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+  }
+}

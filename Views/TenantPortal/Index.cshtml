@@ -54,6 +54,12 @@
                         <i class="bi bi-cash-coin"></i> @L.T("Pay Rent")
                     </button>
                 }
+                else if (Model.RentStatus != null)
+                {
+                    <a asp-action="Receipt" asp-route-id="@Model.RentStatus.Id" class="btn btn-sm btn-outline-dark mt-2">
+                        <i class="bi bi-printer"></i> @L.T("My Receipt")
+                    </a>
+                }
             </div>
         </div>
     </div>

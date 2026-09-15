@@ -90,6 +90,29 @@ public class TenantPortalController : Controller
         return RedirectToAction(nameof(Index));
     }
 
+    /// <summary>
+    /// Printable receipt for one of my own rent months. The flat check is what keeps
+    /// a tenant from reading someone else's receipt by guessing the id.
+    /// </summary>
+    public async Task<IActionResult> Receipt(int id)
+    {
+        var flatNumber = await GetMyFlatNumber();
+        if (string.IsNullOrWhiteSpace(flatNumber)) return NotFound();
+
+        var payment = await _db.RentPayments
+            .Include(r => r.Flat)
+            .FirstOrDefaultAsync(r => r.Id == id);
+
+        if (payment?.Flat == null || payment.Flat.FlatNumber != flatNumber)
+        {
+            return NotFound();
+        }
+
+        // The tenant goes back to their own dashboard, not to the Admin rent list.
+        ViewData["BackUrl"] = "/TenantPortal";
+        return View("~/Views/Rent/Receipt.cshtml", payment);
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> NewComplaint(string category, ComplaintPriority priority, string description)

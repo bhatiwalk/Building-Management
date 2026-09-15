@@ -18,5 +18,8 @@ run_pid.txt
 .vscode/
 .idea/
 
+## Data Protection keys (machine secret — never push)
+keys/
+
 ## Publish
 publish/

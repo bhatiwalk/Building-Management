@@ -44,5 +44,11 @@ public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
         builder.Entity<RentPayment>()
             .HasIndex(r => new { r.FlatId, r.Month })
             .IsUnique();
+
+        // At most one auto-booked expense per water tanker.
+        builder.Entity<Expense>()
+            .HasIndex(e => e.WaterTankerId)
+            .IsUnique()
+            .HasFilter("\"WaterTankerId\" IS NOT NULL");
     }
 }

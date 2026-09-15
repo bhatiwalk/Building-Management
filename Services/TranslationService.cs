@@ -358,6 +358,65 @@ public static class L
         Add("You have no complaints yet.", "तुमची अजून एकही तक्रार नाही.");
         Add("No notices yet.", "अजून नोटिसा नाहीत.");
         Add("Txn / Receipt No. (optional)", "ट्रान्झेक्शन / पावती क्र. (ऐच्छिक)");
+
+        // ---------- Print / Receipts / Delete ----------
+        Add("Print / Save as PDF", "प्रिंट / PDF सेव्ह करा");
+        Add("Rent Receipt", "भाडे पावती");
+        Add("Salary Slip", "पगार पत्रक");
+        Add("Salary Slip / PDF", "पगार पत्रक / PDF");
+        Add("Receipt / PDF", "पावती / PDF");
+        Add("My Receipt", "माझी पावती");
+        Add("Receipt No.", "पावती क्र.");
+        Add("Description", "तपशील");
+        Add("Amount", "रक्कम");
+        Add("Amount in words", "अक्षरी रक्कम");
+        Add("Not Paid", "जमा नाही");
+        Add("Tenant Signature", "रहिवाशाची सही");
+        Add("Staff Signature", "कर्मचाऱ्याची सही");
+        Add("For Sadguru Building Management", "सद्गुरू इमारत व्यवस्थापनासाठी");
+        Add("This is a computer-generated receipt.", "ही संगणकाद्वारे तयार केलेली पावती आहे.");
+        Add("This is a computer-generated salary slip.", "हे संगणकाद्वारे तयार केलेले पगार पत्रक आहे.");
+        Add("Printed on", "प्रिंट दिनांक");
+        Add("Document", "दस्तऐवज");
+        Add("Delete this rent entry?", "ही भाडे नोंद काढून टाकायची?");
+        Add("Delete this salary sheet?", "हे पगार पत्रक काढून टाकायचे?");
+        Add("Delete this water bill?", "हे पाणी बिल काढून टाकायचे?");
+        Add("Delete this tanker entry? Its expense is removed too.", "ही टँकर नोंद काढून टाकायची? त्याचा खर्चही निघून जाईल.");
+        Add("Rent Billed", "आकारलेले भाडे");
+        Add("cash basis", "प्रत्यक्ष जमा आधारावर");
+
+        // ---------- Users & Access ----------
+        Add("Settings", "सेटिंग्ज");
+        Add("Users & Access", "वापरकर्ते व प्रवेश");
+        Add("Logins for tenants and staff", "रहिवासी व कर्मचाऱ्यांचे लॉगिन");
+        Add("New Login", "नवीन लॉगिन");
+        Add("Edit Login", "लॉगिन बदला");
+        Add("Create Login", "लॉगिन तयार करा");
+        Add("All Logins", "सर्व लॉगिन");
+        Add("Admins", "प्रशासक");
+        Add("Staff Logins", "कर्मचारी लॉगिन");
+        Add("Tenant Logins", "रहिवासी लॉगिन");
+        Add("Blocked", "ब्लॉक");
+        Add("Block", "ब्लॉक करा");
+        Add("Unblock", "अनब्लॉक करा");
+        Add("No Role", "भूमिका नाही");
+        Add("Flat / Work", "फ्लॅट / काम");
+        Add("Email", "ईमेल");
+        Add("Full Name", "पूर्ण नाव");
+        Add("Confirm Password", "पासवर्ड पुन्हा टाका");
+        Add("New Password", "नवीन पासवर्ड");
+        Add("Confirm New Password", "नवीन पासवर्ड पुन्हा टाका");
+        Add("Reset Password", "पासवर्ड बदला");
+        Add("(leave blank to keep the old one)", "(जुनाच ठेवायचा असल्यास रिकामे सोडा)");
+        Add("Staff Role", "कर्मचारी भूमिका");
+        Add("Select Flat", "फ्लॅट निवडा");
+        Add("This email is the username for login.", "हाच ईमेल लॉगिनसाठी युझरनेम असेल.");
+        Add("The tenant sees only this flat.", "रहिवाशाला फक्त हाच फ्लॅट दिसेल.");
+        Add("At least 6 characters.", "किमान ६ अक्षरे.");
+        Add("Delete this login?", "हे लॉगिन काढून टाकायचे?");
+        Add("This login is blocked right now.", "हे लॉगिन सध्या ब्लॉक केलेले आहे.");
+        Add("Blocked users stay in the list but cannot log in. The last Admin cannot be blocked or deleted.",
+            "ब्लॉक केलेले वापरकर्ते यादीत राहतात पण लॉगिन करू शकत नाहीत. शेवटचा प्रशासक ब्लॉक किंवा डिलीट होत नाही.");
     }
 
     public static string T(string text) =>

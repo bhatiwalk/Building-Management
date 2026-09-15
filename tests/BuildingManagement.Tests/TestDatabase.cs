@@ -1,6 +1,8 @@
 using BuildingManagement.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace BuildingManagement.Tests;
 
@@ -30,13 +32,31 @@ public sealed class TestDatabase : IDisposable
     }
 
     /// <summary>
-    /// Creates the schema the legacy way (<c>EnsureCreated</c>), leaving no migration
-    /// history — the exact shape <see cref="DbInitializer"/> has to baseline.
+    /// Creates the schema straight from the current model (<c>EnsureCreated</c>) —
+    /// the reference the migrations are compared against for drift.
+    /// </summary>
+    public static TestDatabase CreateFromModel()
+    {
+        var (connection, context) = Open();
+        context.Database.EnsureCreated();
+        return new TestDatabase(connection, context);
+    }
+
+    /// <summary>
+    /// Reproduces a database from before migrations existed: the schema of the very
+    /// first migration, with no <c>__EFMigrationsHistory</c> at all — the exact shape
+    /// <see cref="DbInitializer"/> has to baseline. Building it from the first
+    /// migration (rather than the current model) keeps it honest as later migrations
+    /// are added, because a real legacy database predates every one of them.
     /// </summary>
     public static TestDatabase CreateLegacy()
     {
         var (connection, context) = Open();
-        context.Database.EnsureCreated();
+
+        var first = context.Database.GetMigrations().First();
+        context.GetService<IMigrator>().Migrate(first);
+        context.Database.ExecuteSqlRaw("DROP TABLE \"__EFMigrationsHistory\";");
+
         return new TestDatabase(connection, context);
     }
 

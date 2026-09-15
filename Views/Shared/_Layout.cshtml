@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/print.css" asp-append-version="true" />
 </head>
 <body>
     <div class="app-layout">
@@ -80,6 +81,10 @@
                     <div class="nav-section">@L.T("Reports")</div>
                     <a asp-controller="Reports" asp-action="Index" class="nav-link">
                         <i class="bi bi-graph-up"></i> @L.T("Monthly Report")
+                    </a>
+                    <div class="nav-section">@L.T("Settings")</div>
+                    <a asp-controller="Users" asp-action="Index" class="nav-link">
+                        <i class="bi bi-person-badge"></i> @L.T("Users & Access")
                     </a>
                 }
             </nav>

@@ -164,5 +164,108 @@ public class ExistingBehaviourTests
         var expense = Assert.Single(db.Context.Expenses);
         Assert.Equal(ExpenseCategory.Water, expense.Category);
         Assert.Equal(900m, expense.Amount);
+        Assert.Equal(1, expense.WaterTankerId);
+    }
+
+    [Fact]
+    public async Task Water_toggling_a_tanker_back_and_forth_books_the_cost_only_once()
+    {
+        using var db = TestDatabase.CreateMigrated();
+        db.Context.WaterTankers.Add(new WaterTanker
+        {
+            Date = new DateTime(2026, 5, 1),
+            DriverName = "Anil",
+            TankerSize = 6000,
+            Amount = 900m,
+            PaymentStatus = PaymentStatus.Pending
+        });
+        await db.Context.SaveChangesAsync();
+
+        var controller = new WaterController(db.Context);
+
+        await controller.ToggleTankerPaid(1);
+        await controller.ToggleTankerPaid(1); // back to Pending — the cost is not ours yet
+        Assert.Empty(db.Context.Expenses);
+
+        await controller.ToggleTankerPaid(1);
+        await controller.ToggleTankerPaid(1);
+        await controller.ToggleTankerPaid(1); // Paid again
+
+        var expense = Assert.Single(db.Context.Expenses);
+        Assert.Equal(900m, expense.Amount);
+    }
+
+    [Fact]
+    public async Task Water_editing_a_paid_tanker_keeps_its_expense_in_step()
+    {
+        using var db = TestDatabase.CreateMigrated();
+        db.Context.WaterTankers.Add(new WaterTanker
+        {
+            Date = new DateTime(2026, 5, 1),
+            SupplierName = "Shri Tanker",
+            DriverName = "Anil",
+            TankerSize = 6000,
+            Amount = 900m,
+            PaymentStatus = PaymentStatus.Pending
+        });
+        await db.Context.SaveChangesAsync();
+
+        var controller = new WaterController(db.Context);
+        await controller.ToggleTankerPaid(1);
+
+        await controller.EditTanker(1, new WaterTanker
+        {
+            Id = 1,
+            Date = new DateTime(2026, 5, 3),
+            SupplierName = "Shri Tanker",
+            DriverName = "Anil",
+            TankerSize = 6000,
+            Amount = 1100m,
+            PaymentStatus = PaymentStatus.Paid
+        });
+
+        var expense = Assert.Single(db.Context.Expenses);
+        Assert.Equal(1100m, expense.Amount);
+        Assert.Equal(new DateTime(2026, 5, 3), expense.Date);
+    }
+
+    [Fact]
+    public async Task Water_a_tanker_added_as_already_paid_books_its_expense_immediately()
+    {
+        using var db = TestDatabase.CreateMigrated();
+        var controller = new WaterController(db.Context);
+
+        await controller.CreateTanker(new WaterTanker
+        {
+            Date = new DateTime(2026, 5, 6),
+            SupplierName = "Jay Tanker",
+            DriverName = "Sunil",
+            TankerSize = 4000,
+            Amount = 400m,
+            PaymentStatus = PaymentStatus.Paid
+        });
+
+        var expense = Assert.Single(db.Context.Expenses);
+        Assert.Equal(400m, expense.Amount);
+        Assert.Equal(ExpenseCategory.Water, expense.Category);
+    }
+
+    [Fact]
+    public async Task Water_a_tanker_added_as_pending_books_nothing_yet()
+    {
+        using var db = TestDatabase.CreateMigrated();
+        var controller = new WaterController(db.Context);
+
+        await controller.CreateTanker(new WaterTanker
+        {
+            Date = new DateTime(2026, 5, 6),
+            SupplierName = "Jay Tanker",
+            DriverName = "Sunil",
+            TankerSize = 4000,
+            Amount = 400m,
+            PaymentStatus = PaymentStatus.Pending
+        });
+
+        Assert.Empty(db.Context.Expenses);
     }
 }

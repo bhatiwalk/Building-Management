@@ -45,7 +45,7 @@ public class MigrationTests
         // Guards the usual trap: a model edit shipped without `dotnet ef migrations add`.
         // The schema the migrations build must equal the one the model itself describes.
         using var migrated = TestDatabase.CreateMigrated();
-        using var fromModel = TestDatabase.CreateLegacy();
+        using var fromModel = TestDatabase.CreateFromModel();
 
         var migratedColumns = Columns(migrated.Context);
         var modelColumns = Columns(fromModel.Context);
@@ -69,8 +69,9 @@ public class MigrationTests
 
         await DbInitializer.MigrateAsync(db.Context);
 
-        var applied = await db.Context.Database.GetAppliedMigrationsAsync();
-        Assert.Single(applied);
+        // The first migration is stamped as already there; the later ones really run.
+        var applied = (await db.Context.Database.GetAppliedMigrationsAsync()).ToList();
+        Assert.Equal(db.Context.Database.GetMigrations(), applied);
         Assert.Empty(await db.Context.Database.GetPendingMigrationsAsync());
         // The pre-existing data-bearing schema must survive untouched.
         Assert.Contains("Flats", TableNames(db.Context));
@@ -92,7 +93,7 @@ public class MigrationTests
     [Fact]
     public async Task DbInitializer_migrates_a_brand_new_database()
     {
-        using var db = TestDatabase.CreateLegacy();
+        using var db = TestDatabase.CreateFromModel();
         // Drop everything so the connection points at an empty database.
         await db.Context.Database.EnsureDeletedAsync();
 
