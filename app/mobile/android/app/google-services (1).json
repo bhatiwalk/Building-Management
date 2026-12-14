@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1074385753967",
+    "project_id": "buliding-management-993a9",
+    "storage_bucket": "buliding-management-993a9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1074385753967:android:2955692bb9dc4f969bba9a",
+        "android_client_info": {
+          "package_name": "com.microkernelitservices.sadguruheights.com"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBEnKdyPIJMK7GaMA1Dz5leerWUYx8iUOU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
