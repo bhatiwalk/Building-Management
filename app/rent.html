@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#16264a" />
+  <title>My rent — Sadguru Building Management</title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+</head>
+<body class="screen">
+  <div class="phone">
+    <header class="top">
+      <div class="top-row">
+        <div>
+          <p class="greet" id="subtitle">My rent</p>
+          <p class="who" id="who">—</p>
+        </div>
+        <a class="avatar" id="avatar" href="/profile.html" style="text-decoration:none;color:#fff">—</a>
+      </div>
+    </header>
+
+    <main class="body">
+      <div class="page-head">
+        <p class="sec-title" style="margin:0">Year</p>
+        <select id="year" class="input" style="width:130px;padding:8px 10px"></select>
+      </div>
+
+      <section class="grid2">
+        <div class="mini">
+          <p class="panel-label">Paid</p>
+          <p class="n" id="paid">—</p>
+        </div>
+        <div class="mini">
+          <p class="panel-label">Pending</p>
+          <p class="n" id="pending">—</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <p class="panel-label">Flat details</p>
+        <div class="amount-row" style="margin-top:8px">
+          <p class="sub" id="flat-line">—</p>
+        </div>
+        <div class="stats" style="margin-top:10px">
+          <div class="stat"><p class="label">Monthly rent</p><p class="value" id="monthly">—</p></div>
+          <div class="stat"><p class="label">Deposit</p><p class="value" id="deposit">—</p></div>
+          <div class="stat"><p class="label">Check-in date</p><p class="value" id="checkin">—</p></div>
+        </div>
+      </section>
+
+      <section>
+        <p class="sec-title">Payments</p>
+        <div class="list" id="payments">
+          <p class="empty">Loading…</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar">
+      <a href="/home.html" data-tab="home"><span class="ico">⌂</span>Home</a>
+      <a href="/rent.html" data-tab="rent"><span class="ico">₹</span>Rent</a>
+      <a href="/complaints.html" data-tab="complaints"><span class="ico">⚒</span>Repairs</a>
+      <a href="/notices.html" data-tab="notices"><span class="ico">✉</span>Notices</a>
+      <a href="/profile.html" data-tab="profile"><span class="ico">☺</span>Profile</a>
+    </nav>
+  </div>
+
+  <script type="module" src="/assets/js/rent.js"></script>
+</body>
+</html>

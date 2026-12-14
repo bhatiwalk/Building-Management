@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#16264a" />
+  <title>Staff — Sadguru Building Management</title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+</head>
+<body class="screen">
+  <div class="phone">
+    <header class="top">
+      <div class="top-row">
+        <div>
+          <p class="greet">Staff</p>
+          <p class="who" id="who">—</p>
+        </div>
+        <div class="avatar" id="avatar">—</div>
+      </div>
+      <div class="pill" id="role-pill">—</div>
+    </header>
+
+    <main class="body">
+      <div class="tabs" id="tabs">
+        <button data-view="today" class="is-on">Today</button>
+        <button data-view="complaints">Complaints</button>
+        <button data-view="visitors">Visitors</button>
+        <button data-view="tanker">Tanker</button>
+        <button data-view="lightbill">Light Bill</button>
+      </div>
+
+      <section id="view-today">
+        <div class="stats" id="today-stats"></div>
+
+        <section>
+          <p class="sec-title">Water tanker this month</p>
+          <div class="panel" id="tanker-month">
+            <p class="sub">Loading…</p>
+          </div>
+        </section>
+
+        <section>
+          <p class="sec-title">Recent complaints</p>
+          <div class="list" id="today-complaints"></div>
+        </section>
+
+        <section>
+          <p class="sec-title">Notices</p>
+          <div class="list" id="today-notices"></div>
+        </section>
+      </section>
+
+      <section id="view-complaints" hidden>
+        <p class="sec-title">All complaints</p>
+        <div class="list" id="complaints-list"></div>
+      </section>
+
+      <section id="view-visitors" hidden>
+        <section class="panel">
+          <p class="sec-title">New visitor</p>
+          <form id="visitor-form" class="form-stack" novalidate>
+            <div class="row-2">
+              <div>
+                <label class="label" for="v-name">Name</label>
+                <input id="v-name" class="input" placeholder="Visitor name" />
+                <p class="field-error" id="v-name-error"></p>
+              </div>
+              <div>
+                <label class="label" for="v-phone">Phone</label>
+                <input id="v-phone" class="input" inputmode="tel" placeholder="Phone" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div>
+                <label class="label" for="v-flat">Flat</label>
+                <select id="v-flat" class="input"><option value="">—</option></select>
+              </div>
+              <div>
+                <label class="label" for="v-purpose">Purpose</label>
+                <input id="v-purpose" class="input" placeholder="Delivery, guest…" />
+              </div>
+            </div>
+            <div class="alert" id="visitor-error" hidden></div>
+            <button class="btn btn-sm" type="submit" id="visitor-submit">Add entry</button>
+          </form>
+        </section>
+
+        <section>
+          <p class="sec-title">Gate entries</p>
+          <div class="list" id="visitors-list"></div>
+        </section>
+      </section>
+
+      <section id="view-tanker" hidden>
+        <section class="panel">
+          <p class="sec-title">New tanker</p>
+          <form id="tanker-form" class="form-stack" novalidate>
+            <div class="row-2">
+              <div>
+                <label class="label" for="t-date">Date</label>
+                <input id="t-date" class="input" type="date" />
+              </div>
+              <div>
+                <label class="label" for="t-size">Size (litres)</label>
+                <input id="t-size" class="input" type="number" value="10000" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div>
+                <label class="label" for="t-supplier">Supplier</label>
+                <input id="t-supplier" class="input" placeholder="Supplier" />
+              </div>
+              <div>
+                <label class="label" for="t-amount">Amount (₹)</label>
+                <input id="t-amount" class="input" type="number" />
+              </div>
+            </div>
+            <div>
+              <label class="label" for="t-pay">Payment</label>
+              <select id="t-pay" class="input">
+                <option>Paid</option>
+                <option selected>Pending</option>
+              </select>
+            </div>
+            <div class="alert" id="tanker-error" hidden></div>
+            <button class="btn btn-sm" type="submit" id="tanker-submit">Add tanker</button>
+          </form>
+        </section>
+
+        <section>
+          <p class="sec-title">History</p>
+          <div class="list" id="tankers-list"></div>
+        </section>
+      </section>
+
+      <section id="view-lightbill" hidden>
+        <section class="panel">
+          <p class="sec-title">Upload light bill photo</p>
+          <p class="sub">The owner/admin will approve it from the Light Bills module.</p>
+          <form id="lightbill-form" class="form-stack" novalidate>
+            <div>
+              <label class="label" for="lb-file">Light bill photo</label>
+              <input id="lb-file" class="input" type="file" accept="image/png,image/jpeg,image/webp" />
+              <p class="field-error" id="lb-file-error"></p>
+            </div>
+            <img id="lb-preview" alt="" style="display:none;width:100%;height:170px;object-fit:cover;border-radius:10px" />
+            <div>
+              <label class="label" for="lb-note">Note (optional)</label>
+              <input id="lb-note" class="input" placeholder="e.g. December bill" />
+            </div>
+            <div class="alert" id="lb-error" hidden></div>
+            <p class="meta" id="lb-msg"></p>
+            <button class="btn btn-sm" type="submit" id="lb-submit">Upload light bill</button>
+          </form>
+        </section>
+
+        <section>
+          <p class="sec-title">My uploads</p>
+          <div class="list" id="lightbills-list"></div>
+        </section>
+      </section>
+
+      <button class="ghost" id="logout">Logout</button>
+    </main>
+  </div>
+
+  <script type="module" src="/assets/js/staff.js"></script>
+</body>
+</html>

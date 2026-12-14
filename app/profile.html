@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#16264a" />
+  <title>Profile — Sadguru Building Management</title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+</head>
+<body class="screen">
+  <div class="phone">
+    <header class="top">
+      <div class="top-row">
+        <div>
+          <p class="greet" id="subtitle">My profile</p>
+          <p class="who" id="who">—</p>
+        </div>
+        <div class="avatar" id="avatar">—</div>
+      </div>
+      <div class="pill" id="flat-pill">—</div>
+    </header>
+
+    <main class="body">
+      <section class="panel">
+        <p class="sec-title">Login</p>
+        <div class="list">
+          <div class="item">
+            <p class="panel-label">Name</p>
+            <p id="name" style="font-weight:700;margin-top:4px">—</p>
+          </div>
+          <div class="item">
+            <p class="panel-label">Email</p>
+            <p id="email" style="margin-top:4px">—</p>
+          </div>
+          <div class="item">
+            <p class="panel-label">Phone</p>
+            <p id="phone" style="margin-top:4px">—</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <p class="sec-title">Flat</p>
+        <div class="list">
+          <div class="item">
+            <div class="r1"><span class="muted">Flat</span><strong id="flat-number">—</strong></div>
+            <div class="r1" style="margin-top:6px"><span class="muted">Type</span><span id="flat-type">—</span></div>
+            <div class="r1" style="margin-top:6px"><span class="muted">Family members</span><span id="flat-members">—</span></div>
+            <div class="r1" style="margin-top:6px"><span class="muted">Monthly rent</span><span id="flat-rent">—</span></div>
+            <div class="r1" style="margin-top:6px"><span class="muted">Deposit</span><span id="flat-deposit">—</span></div>
+            <div class="r1" style="margin-top:6px"><span class="muted">Check-in</span><span id="flat-checkin">—</span></div>
+            <div class="r1" style="margin-top:6px"><span class="muted">Lease end</span><span id="flat-lease">—</span></div>
+            <div class="r1" style="margin-top:6px"><span class="muted">Emergency contact</span><span id="flat-emergency">—</span></div>
+          </div>
+        </div>
+      </section>
+
+      <p class="note">To change your details, contact the building owner. Help line 7888162473</p>
+
+      <button class="ghost" id="logout">Logout</button>
+    </main>
+
+    <nav class="tabbar">
+      <a href="/home.html" data-tab="home"><span class="ico">⌂</span>Home</a>
+      <a href="/rent.html" data-tab="rent"><span class="ico">₹</span>Rent</a>
+      <a href="/complaints.html" data-tab="complaints"><span class="ico">⚒</span>Repairs</a>
+      <a href="/notices.html" data-tab="notices"><span class="ico">✉</span>Notices</a>
+      <a href="/profile.html" data-tab="profile"><span class="ico">☺</span>Profile</a>
+    </nav>
+  </div>
+
+  <script type="module" src="/assets/js/profile.js"></script>
+</body>
+</html>

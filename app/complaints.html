@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#16264a" />
+  <title>Complaints — Sadguru Building Management</title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+</head>
+<body class="screen">
+  <div class="phone">
+    <header class="top">
+      <div class="top-row">
+        <div>
+          <p class="greet" id="subtitle">Repairs and problems</p>
+          <p class="who" id="who">—</p>
+        </div>
+        <a class="avatar" id="avatar" href="/profile.html" style="text-decoration:none;color:#fff">—</a>
+      </div>
+    </header>
+
+    <main class="body">
+      <button class="btn btn-sm" id="toggle-form">+ New complaint</button>
+
+      <section class="panel" id="form-panel" hidden>
+        <p class="sec-title">New complaint</p>
+        <form id="complaint-form" class="form-stack" novalidate>
+          <div class="row-2">
+            <div>
+              <label class="label" for="category">Category</label>
+              <select id="category" class="input">
+                <option>Plumbing</option>
+                <option>Electrical</option>
+                <option>Lift</option>
+                <option>Parking</option>
+                <option>Noise</option>
+                <option>Internet</option>
+                <option selected>Other</option>
+              </select>
+              <p class="field-error" id="category-error"></p>
+            </div>
+            <div>
+              <label class="label" for="priority">Priority</label>
+              <select id="priority" class="input">
+                <option>Low</option>
+                <option selected>Medium</option>
+                <option>High</option>
+              </select>
+              <p class="field-error" id="priority-error"></p>
+            </div>
+          </div>
+
+          <div>
+            <label class="label" for="description">What is the problem?</label>
+            <textarea id="description" class="input" placeholder="Write the problem in short"></textarea>
+            <p class="field-error" id="description-error"></p>
+          </div>
+
+          <div class="alert" id="form-error" hidden></div>
+
+          <button type="submit" class="btn btn-sm" id="submit">Send complaint</button>
+        </form>
+      </section>
+
+      <section>
+        <p class="sec-title">My complaints</p>
+        <div class="list" id="list">
+          <p class="empty">Loading…</p>
+        </div>
+      </section>
+    </main>
+
+    <nav class="tabbar">
+      <a href="/home.html" data-tab="home"><span class="ico">⌂</span>Home</a>
+      <a href="/rent.html" data-tab="rent"><span class="ico">₹</span>Rent</a>
+      <a href="/complaints.html" data-tab="complaints"><span class="ico">⚒</span>Repairs</a>
+      <a href="/notices.html" data-tab="notices"><span class="ico">✉</span>Notices</a>
+      <a href="/profile.html" data-tab="profile"><span class="ico">☺</span>Profile</a>
+    </nav>
+  </div>
+
+  <script type="module" src="/assets/js/complaints.js"></script>
+</body>
+</html>
