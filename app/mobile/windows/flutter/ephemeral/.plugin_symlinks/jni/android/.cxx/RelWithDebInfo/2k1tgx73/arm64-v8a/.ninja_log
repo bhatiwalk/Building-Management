@@ -1,0 +1,16 @@
+# ninja log v5
+22	781	8185914572755763	CMakeFiles/jni.dir/include/dart_api_dl.c.o	e8c33682800faf22
+1	873	8185914573654637	CMakeFiles/jni.dir/dartjni.c.o	d226ba5a10c1f923
+12	2219	8185914585581521	CMakeFiles/jni.dir/third_party/global_jni_env.c.o	29a496b9a785a9de
+2220	2510	8185914590099117	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/arm64-v8a/libdartjni.so	d02895ec20be912c
+65	3465	8186721345710516	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/arm64-v8a/libdartjni.so	d02895ec20be912c
+34	803	8186728158202382	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/arm64-v8a/libdartjni.so	d02895ec20be912c
+110	1423	8186742365607982	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/arm64-v8a/libdartjni.so	d02895ec20be912c
+48	725	8186774280272230	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/arm64-v8a/libdartjni.so	d02895ec20be912c
+257	3261	8186817786527093	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/arm64-v8a/libdartjni.so	d02895ec20be912c
+54	13180	8186838708292702	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/arm64-v8a/libdartjni.so	d02895ec20be912c
+89	1957	8186863971728313	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/arm64-v8a/libdartjni.so	d02895ec20be912c
+65	989	8186871529099680	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/arm64-v8a/libdartjni.so	d02895ec20be912c
+65	1589	8186885401811022	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/arm64-v8a/libdartjni.so	d02895ec20be912c
+155	9090	8186959489879871	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/arm64-v8a/libdartjni.so	d02895ec20be912c
+103	2763	8189318972399386	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/arm64-v8a/libdartjni.so	d02895ec20be912c

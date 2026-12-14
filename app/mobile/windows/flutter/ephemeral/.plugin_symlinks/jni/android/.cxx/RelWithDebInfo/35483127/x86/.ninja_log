@@ -1,0 +1,9 @@
+# ninja log v5
+34	590	8174841421001184	CMakeFiles/jni.dir/include/dart_api_dl.c.o	58936ae3e3c3453b
+22	739	8174841422321175	CMakeFiles/jni.dir/dartjni.c.o	2df92aa644c3ca43
+2	1901	8174841434038551	CMakeFiles/jni.dir/third_party/global_jni_env.c.o	68cb9c64e2d3f6a6
+1901	2199	8174841437096860	C:/Users/ADMIN/Downloads/navsangharsh/navshangharsh/app/build/jni/intermediates/cxx/RelWithDebInfo/35483127/obj/x86/libdartjni.so	4eb34381dd2f0935
+8	1957	8177189127864469	C:/Users/ADMIN/Downloads/navsangharsh/navshangharsh/app/build/jni/intermediates/cxx/RelWithDebInfo/35483127/obj/x86/libdartjni.so	4eb34381dd2f0935
+60	1655	8179124847513509	C:/Users/ADMIN/Downloads/navsangharsh/navshangharsh/app/build/jni/intermediates/cxx/RelWithDebInfo/35483127/obj/x86/libdartjni.so	4eb34381dd2f0935
+12	519	8179147109295961	C:/Users/ADMIN/Downloads/navsangharsh/navshangharsh/app/build/jni/intermediates/cxx/RelWithDebInfo/35483127/obj/x86/libdartjni.so	4eb34381dd2f0935
+9	536	8179841994585427	C:/Users/ADMIN/Downloads/navsangharsh/navshangharsh/app/build/jni/intermediates/cxx/RelWithDebInfo/35483127/obj/x86/libdartjni.so	4eb34381dd2f0935

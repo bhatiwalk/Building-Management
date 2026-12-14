@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ProjectModuleManager">
+    <modules>
+      <module fileurl="file://$PROJECT_DIR$/sadguru_tenant.iml" filepath="$PROJECT_DIR$/sadguru_tenant.iml" />
+      <module fileurl="file://$PROJECT_DIR$/android/sadguru_tenant_android.iml" filepath="$PROJECT_DIR$/android/sadguru_tenant_android.iml" />
+    </modules>
+  </component>
+</project>

@@ -1,0 +1,16 @@
+# ninja log v5
+25	325	8185914615637697	CMakeFiles/jni.dir/include/dart_api_dl.c.o	ed446d5973f8794e
+16	439	8185914616748259	CMakeFiles/jni.dir/dartjni.c.o	da04c59be5b7bafb
+2	1582	8185914628090610	CMakeFiles/jni.dir/third_party/global_jni_env.c.o	74f8fa449a763c59
+1582	1807	8185914630419422	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/armeabi-v7a/libdartjni.so	492323b72f9952da
+8	1153	8186721366104372	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/armeabi-v7a/libdartjni.so	492323b72f9952da
+9	633	8186728172774097	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/armeabi-v7a/libdartjni.so	492323b72f9952da
+7	1336	8186742400270451	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/armeabi-v7a/libdartjni.so	492323b72f9952da
+14	344	8186774287469362	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/armeabi-v7a/libdartjni.so	492323b72f9952da
+15	1003	8186817808069510	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/armeabi-v7a/libdartjni.so	492323b72f9952da
+356	5484	8186838879118254	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/armeabi-v7a/libdartjni.so	492323b72f9952da
+26	1264	8186863991566531	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/armeabi-v7a/libdartjni.so	492323b72f9952da
+9	1033	8186871541830397	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/armeabi-v7a/libdartjni.so	492323b72f9952da
+10	946	8186885415197855	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/armeabi-v7a/libdartjni.so	492323b72f9952da
+8	3937	8186959572638228	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/armeabi-v7a/libdartjni.so	492323b72f9952da
+811	4520	8189319034197178	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/RelWithDebInfo/2k1tgx73/obj/armeabi-v7a/libdartjni.so	492323b72f9952da

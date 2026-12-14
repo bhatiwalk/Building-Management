@@ -1,0 +1,8 @@
+# ninja log v5
+2	369	8185978655940012	CMakeFiles/jni.dir/include/dart_api_dl.c.o	c354ed0eeb28d2b0
+19	522	8185978657552736	CMakeFiles/jni.dir/dartjni.c.o	1c7a758ce5b2be82
+30	1330	8185978664821863	CMakeFiles/jni.dir/third_party/global_jni_env.c.o	3be3cdba691ac908
+1332	3691	8185978687775044	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/Debug/d6a5k512/obj/x86/libdartjni.so	3b7578b673cf0d7d
+12	370	8186711657309013	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/Debug/d6a5k512/obj/x86/libdartjni.so	3b7578b673cf0d7d
+24	1280	8186922132930345	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/Debug/d6a5k512/obj/x86/libdartjni.so	3b7578b673cf0d7d
+47	340	8189305093755795	C:/Users/ADMIN/Sadguru Building Management/mobile/build/jni/intermediates/cxx/Debug/d6a5k512/obj/x86/libdartjni.so	3b7578b673cf0d7d
