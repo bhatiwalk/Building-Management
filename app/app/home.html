@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#16264a" />
+  <title>Home — Sadguru Building Management</title>
+  <link rel="stylesheet" href="/assets/css/app.css" />
+</head>
+<body class="screen">
+  <div class="phone">
+    <header class="top">
+      <div class="top-row">
+        <div>
+          <p class="greet" id="subtitle">My home</p>
+          <p class="who" id="who">—</p>
+        </div>
+        <a class="avatar" id="avatar" href="/profile.html" style="text-decoration:none;color:#fff">—</a>
+      </div>
+      <div class="pill" id="flat-pill">—</div>
+    </header>
+
+    <main class="body">
+      <section class="panel">
+        <p class="panel-label" id="rent-label">Rent this month</p>
+        <div class="amount-row">
+          <p class="amount" id="rent-amount">—</p>
+          <span class="chip pending" id="rent-status">—</span>
+        </div>
+        <p class="sub" id="rent-sub">—</p>
+        <p class="sub" id="rent-checkin" style="margin-top:4px">—</p>
+      </section>
+
+      <div id="payment-card"></div>
+
+      <section class="grid2">
+        <a class="mini" href="/notices.html" style="text-decoration:none;color:inherit">
+          <p class="panel-label">Notices</p>
+          <p class="n" id="notices-count">—</p>
+        </a>
+        <a class="mini" href="/complaints.html" style="text-decoration:none;color:inherit">
+          <p class="panel-label">My complaints</p>
+          <p class="n" id="complaints-count">—</p>
+        </a>
+      </section>
+
+      <section>
+        <p class="sec-title">Quick actions</p>
+        <div class="quick">
+          <a href="/rent.html"><span class="ico">₹</span>Rent</a>
+          <a href="/complaints.html"><span class="ico">⚒</span>Repair</a>
+          <a href="/notices.html"><span class="ico">✉</span>Notices</a>
+          <a href="/profile.html"><span class="ico">☺</span>Profile</a>
+        </div>
+      </section>
+
+      <section>
+        <div class="page-head">
+          <p class="sec-title" style="margin:0">Latest notice</p>
+          <a class="link-btn" href="/notices.html">All</a>
+        </div>
+        <div id="latest-notice" class="item" style="margin-top:8px">
+          <p class="muted">Loading…</p>
+        </div>
+      </section>
+
+      <p class="note">Sadguru Building Management · Help line 7888162473</p>
+    </main>
+
+    <nav class="tabbar">
+      <a href="/home.html" data-tab="home"><span class="ico">⌂</span>Home</a>
+      <a href="/rent.html" data-tab="rent"><span class="ico">₹</span>Rent</a>
+      <a href="/complaints.html" data-tab="complaints"><span class="ico">⚒</span>Repairs</a>
+      <a href="/notices.html" data-tab="notices"><span class="ico">✉</span>Notices</a>
+      <a href="/profile.html" data-tab="profile"><span class="ico">☺</span>Profile</a>
+    </nav>
+  </div>
+
+  <script type="module" src="/assets/js/home.js"></script>
+</body>
+</html>
