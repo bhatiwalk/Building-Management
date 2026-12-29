@@ -124,6 +124,7 @@ export function seed({ force = false } = {}) {
       leaseEndDate: tenantName ? DEMO_LEASE_END : null,
       members: tenantName ? '3' : null,
       status: tenantName ? 'Active' : 'Vacant',
+      paymentQrSlot: '1',
     });
   }
 

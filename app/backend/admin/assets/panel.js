@@ -121,7 +121,7 @@ const RESOURCES = {
       { k: 'securityDeposit', label: 'Deposit', money: true },
       { k: 'checkInDate', label: 'Check-in', value: (row) => shortMonth(row.checkInDate) },
       { k: 'dueDate', label: 'Rent Due', value: (row) => row.dueDate || '—' },
-      { k: 'paymentQrSlot', label: 'Payment QR', value: (row) => row.paymentQrLabel ? `${row.paymentQrLabel}${row.paymentQrSlot ? '' : ' (Auto)'}` : '—' },
+      { k: 'paymentQrSlot', label: 'Payment QR', value: (row) => row.paymentQrLabel || '—' },
       { k: 'leaseEndDate', label: 'Lease End', value: (row) => shortMonth(row.leaseEndDate) },
       { k: 'status', label: 'Status', badge: true },
     ],
@@ -138,7 +138,7 @@ const RESOURCES = {
       { k: 'checkInDate', label: 'Check-in date', type: 'date' },
       { k: 'leaseEndDate', label: 'Lease end date', type: 'date' },
       { k: 'dueDate', label: 'Rent due date', type: 'date', hint: 'The day is used for every month. Empty: no due date in the app.' },
-      { k: 'paymentQrSlot', label: 'Payment QR for this flat', type: 'select', options: [{ value: '', label: 'Auto — half flats QR 1, half QR 2' }, { value: '1', label: 'QR 1' }, { value: '2', label: 'QR 2' }], hint: 'Which UPI QR this flat member sees. Auto splits the active flats half and half.' },
+      { k: 'paymentQrSlot', label: 'Payment QR for this flat', type: 'select', options: [{ value: '1', label: 'QR 1' }, { value: '2', label: 'QR 2' }], hint: 'Manually choose which UPI QR this flat member sees. Only the selected QR is shown to them.' },
       { k: 'members', label: 'Family members', type: 'number' },
       { k: 'notes', label: 'Notes', type: 'textarea', full: true },
     ],
@@ -787,13 +787,12 @@ const rent = {
                  <span>View</span>
                </a>`
             : '—';
-          const qrAssigned = String(row.paymentQrSlot ?? '');
+          const qrAssigned = String(row.paymentQrSlot ?? '1');
           const qrCell = `<select class="form-select form-select-sm" data-qr-for="${esc(row.flatNumber)}" style="min-width:110px">
-              <option value=""${qrAssigned === '' ? ' selected' : ''}>Auto (half-half)</option>
               <option value="1"${qrAssigned === '1' ? ' selected' : ''}>QR 1</option>
               <option value="2"${qrAssigned === '2' ? ' selected' : ''}>QR 2</option>
             </select>
-            <div class="text-muted small">Now: ${esc(row.paymentQrLabel ?? '')}${qrAssigned ? '' : ' (Auto)'}</div>`;
+            <div class="text-muted small">Now: ${esc(row.paymentQrLabel ?? '')}</div>`;
           const action = row.status === 'Paid'
             ? `<button class="btn btn-outline-secondary btn-sm" data-unpay="${esc(row.id)}">Undo</button>`
             : awaiting
@@ -840,7 +839,7 @@ const rent = {
       <div class="card mb-4">
         <div class="card-body">
           <h5 class="card-title mb-3">Payment QR (UPI) — 2 QRs</h5>
-          <p class="text-muted">Upload both QRs. You decide per flat (table below, or Flats form) which QR its member sees. With no choice, the active flats split automatically: first half QR 1, second half QR 2.</p>
+          <p class="text-muted">Upload QR 1 and QR 2 separately above. Then manually choose per flat (table below, or Flats form) which QR its member sees — the member sees only the selected QR.</p>
           <div class="row g-3">
             ${[1, 2].map((slot) => {
               const url = slot === 1 ? data.paymentQrUrl : data.paymentQr2Url;
@@ -858,10 +857,6 @@ const rent = {
                 </div>
               </div>`;
             }).join('')}
-          </div>
-          <div class="d-flex gap-2 mt-3 flex-wrap">
-            <button class="btn btn-outline-primary btn-sm" id="qr-half" type="button">Split half-half now (QR 1 / QR 2)</button>
-            <button class="btn btn-outline-secondary btn-sm" id="qr-auto" type="button">Back to Auto for all flats</button>
           </div>
         </div>
       </div>
@@ -915,18 +910,6 @@ const rent = {
       };
     }
 
-    const setQrMode = async (mode, message) => {
-      try {
-        await api('/api/admin/payment-qr-assignments', { method: 'PUT', body: { mode } });
-        toast(message);
-        render();
-      } catch (error) { toast(error.message, true); }
-    };
-    const qrHalf = root.querySelector('#qr-half');
-    if (qrHalf) qrHalf.onclick = () => setQrMode('half', 'Flats split half-half: first half QR 1, rest QR 2');
-    const qrAuto = root.querySelector('#qr-auto');
-    if (qrAuto) qrAuto.onclick = () => setQrMode('auto', 'All flats back to Auto (half-half)');
-
     root.querySelector('#payments-rows')?.addEventListener('change', async (event) => {
       const select = event.target.closest('[data-qr-for]');
       if (!select) return;
@@ -935,7 +918,7 @@ const rent = {
           method: 'PUT',
           body: { flatNumber: select.dataset.qrFor, paymentQrSlot: select.value },
         });
-        toast(select.value ? `Flat ${select.dataset.qrFor} will see QR ${select.value}` : `Flat ${select.dataset.qrFor} back to Auto`);
+        toast(`Flat ${select.dataset.qrFor} will see QR ${select.value}`);
         render();
       } catch (error) { toast(error.message, true); }
     });

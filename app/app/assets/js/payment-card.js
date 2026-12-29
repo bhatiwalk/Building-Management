@@ -10,8 +10,9 @@ function screenshotBlock(row, note) {
 
 function qrBlock(row, qrUrl) {
   const qr = qrUrl || row.paymentQrUrl || DEMO_QR;
+  const label = row.paymentQrLabel ? ` - ${esc(row.paymentQrLabel)}` : '';
   return `
-      <p class="panel-label" style="margin-top:14px">Payment QR (UPI)</p>
+      <p class="panel-label" style="margin-top:14px">Payment QR (UPI)${label}</p>
       <div style="text-align:center;margin-top:8px">
         <a href="${esc(qr)}" target="_blank" rel="noopener">
           <img src="${esc(qr)}" alt="UPI QR code" style="width:140px;height:140px;object-fit:contain" onerror="this.onerror=null;this.src='${DEMO_QR}'">
@@ -57,7 +58,7 @@ export function paymentCardHtml(row, qrUrl) {
       <p style="margin-top:8px"><strong>${money(row.amount)} · ${esc(row.month)}</strong></p>
       <div style="display:flex;align-items:center;gap:8px;margin-top:10px">
         <span class="chip pending">UPI</span>
-        <span class="meta">Demo QR</span>
+        <span class="meta">${esc(row.paymentQrLabel || 'UPI QR')}</span>
       </div>
       <div style="text-align:center;margin-top:12px">
         <a href="${esc(qr)}" target="_blank" rel="noopener">

@@ -134,9 +134,11 @@ class _PaymentCardState extends State<PaymentCard> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         const SizedBox(height: 16),
-        const Text(
-          'PAYMENT QR (UPI)',
-          style: TextStyle(
+        Text(
+          widget.rent.paymentQrLabel != null
+              ? 'PAYMENT QR (UPI) - ${widget.rent.paymentQrLabel}'
+              : 'PAYMENT QR (UPI)',
+          style: const TextStyle(
             fontSize: 10.5,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.6,
@@ -145,10 +147,7 @@ class _PaymentCardState extends State<PaymentCard> {
         ),
         const SizedBox(height: 8),
         Center(
-          child: InkWell(
-            onTap: _openQr,
-            child: _qrImage(size: 140),
-          ),
+          child: InkWell(onTap: _openQr, child: _qrImage(size: 140)),
         ),
         const SizedBox(height: 6),
         const Center(
@@ -181,7 +180,8 @@ class _PaymentCardState extends State<PaymentCard> {
                 _fullImageUrl(path),
                 width: 320,
                 fit: BoxFit.contain,
-                errorBuilder: (_, _, _) => const Text('Screenshot is not available.'),
+                errorBuilder: (_, _, _) =>
+                    const Text('Screenshot is not available.'),
               ),
               const SizedBox(height: 12),
               TextButton(
@@ -240,7 +240,11 @@ class _PaymentCardState extends State<PaymentCard> {
           children: <Widget>[
             const Row(
               children: <Widget>[
-                Icon(Icons.check_circle_rounded, size: 18, color: AppColors.greenInk),
+                Icon(
+                  Icons.check_circle_rounded,
+                  size: 18,
+                  color: AppColors.greenInk,
+                ),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -257,7 +261,8 @@ class _PaymentCardState extends State<PaymentCard> {
               '${widget.rent.method != null && widget.rent.method!.isNotEmpty ? ' · ${widget.rent.method}' : ''}',
               style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
             ),
-            if (widget.rent.screenshotUrl != null && widget.rent.screenshotUrl!.isNotEmpty) ...<Widget>[
+            if (widget.rent.screenshotUrl != null &&
+                widget.rent.screenshotUrl!.isNotEmpty) ...<Widget>[
               const SizedBox(height: 10),
               InkWell(
                 onTap: () => _openScreenshot(),
@@ -268,7 +273,8 @@ class _PaymentCardState extends State<PaymentCard> {
                     height: 160,
                     width: double.infinity,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const Text('Screenshot is not available.'),
+                    errorBuilder: (_, _, _) =>
+                        const Text('Screenshot is not available.'),
                   ),
                 ),
               ),
@@ -299,7 +305,11 @@ class _PaymentCardState extends State<PaymentCard> {
           children: <Widget>[
             const Row(
               children: <Widget>[
-                Icon(Icons.hourglass_top_rounded, size: 18, color: AppColors.amberInk),
+                Icon(
+                  Icons.hourglass_top_rounded,
+                  size: 18,
+                  color: AppColors.amberInk,
+                ),
                 SizedBox(width: 8),
                 Expanded(
                   child: Text(
@@ -322,7 +332,8 @@ class _PaymentCardState extends State<PaymentCard> {
               'Your rent will show as collected after approval.',
               style: TextStyle(fontSize: 12.5, color: AppColors.muted),
             ),
-            if (widget.rent.screenshotUrl != null && widget.rent.screenshotUrl!.isNotEmpty) ...<Widget>[
+            if (widget.rent.screenshotUrl != null &&
+                widget.rent.screenshotUrl!.isNotEmpty) ...<Widget>[
               const SizedBox(height: 10),
               InkWell(
                 onTap: () => _openScreenshot(),
@@ -333,7 +344,8 @@ class _PaymentCardState extends State<PaymentCard> {
                     height: 160,
                     width: double.infinity,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, _, _) => const Text('Screenshot is not available.'),
+                    errorBuilder: (_, _, _) =>
+                        const Text('Screenshot is not available.'),
                   ),
                 ),
               ),
@@ -373,7 +385,10 @@ class _PaymentCardState extends State<PaymentCard> {
           Row(
             children: <Widget>[
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.soft,
                   borderRadius: BorderRadius.circular(12),
@@ -382,28 +397,37 @@ class _PaymentCardState extends State<PaymentCard> {
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: <Widget>[
-                    Icon(Icons.qr_code_2_rounded, size: 18, color: AppColors.navy),
+                    Icon(
+                      Icons.qr_code_2_rounded,
+                      size: 18,
+                      color: AppColors.navy,
+                    ),
                     SizedBox(width: 6),
                     Text(
                       'UPI',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.navy),
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.navy,
+                      ),
                     ),
                   ],
                 ),
               ),
               const Spacer(),
-              const Text(
-                'Demo QR',
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.muted),
+              Text(
+                widget.rent.paymentQrLabel ?? 'UPI QR',
+                style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.muted,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 12),
           Center(
-            child: InkWell(
-              onTap: _openQr,
-              child: _qrImage(size: 200),
-            ),
+            child: InkWell(onTap: _openQr, child: _qrImage(size: 200)),
           ),
           const SizedBox(height: 6),
           const Center(
@@ -431,12 +455,20 @@ class _PaymentCardState extends State<PaymentCard> {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(12),
-                child: Image.memory(_bytes!, height: 160, width: double.infinity, fit: BoxFit.cover),
+                child: Image.memory(
+                  _bytes!,
+                  height: 160,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
               ),
             ),
           if (_fileName != null) ...<Widget>[
             const SizedBox(height: 6),
-            Text(_fileName!, style: const TextStyle(fontSize: 11.5, color: AppColors.muted)),
+            Text(
+              _fileName!,
+              style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+            ),
           ],
           const SizedBox(height: 10),
           Row(
@@ -445,7 +477,9 @@ class _PaymentCardState extends State<PaymentCard> {
                 child: OutlinedButton.icon(
                   onPressed: _busy || _done ? null : _pick,
                   icon: const Icon(Icons.photo_library_rounded),
-                  label: Text(_bytes == null ? 'Choose screenshot' : 'Change screenshot'),
+                  label: Text(
+                    _bytes == null ? 'Choose screenshot' : 'Change screenshot',
+                  ),
                 ),
               ),
               const SizedBox(width: 10),
@@ -456,7 +490,10 @@ class _PaymentCardState extends State<PaymentCard> {
                       ? const SizedBox(
                           width: 18,
                           height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
                         )
                       : const Text('Submit'),
                 ),

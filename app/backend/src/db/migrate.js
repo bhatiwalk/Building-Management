@@ -99,6 +99,9 @@ export function migrate(db) {
   addColumns(db, 'users', USER_COLUMNS);
   addColumns(db, 'staff', STAFF_COLUMNS);
   addColumns(db, 'flats', FLAT_COLUMNS);
+  // QR selection is manual per flat; flats saved before the column
+  // existed get QR 1 until the admin/owner changes them.
+  db.exec("UPDATE flats SET payment_qr_slot = '1' WHERE payment_qr_slot IS NULL");
   addColumns(db, 'rent_payments', RENT_COLUMNS);
   db.exec(`CREATE TABLE IF NOT EXISTS leaving_requests (
     id           TEXT PRIMARY KEY,

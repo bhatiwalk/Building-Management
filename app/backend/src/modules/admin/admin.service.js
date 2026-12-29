@@ -174,12 +174,13 @@ function readFlat(body, { existing = null } = {}) {
   const flatNumber = text(body.flatNumber) ?? existing?.flat_number ?? null;
   const flatType = text(body.flatType) ?? existing?.flat_type ?? '2 BHK';
   const status = text(body.status) ?? existing?.status ?? 'Vacant';
-  // '' / absent on create = Auto (half-half). On edit, an absent
-  // field keeps the saved assignment; '' clears it back to Auto.
+  // Manual selection only: QR 1 or QR 2. On create an empty/absent
+  // value defaults to QR 1; on edit an absent field keeps the saved
+  // selection, and '' also means QR 1.
   const paymentQrSlotRaw = body.paymentQrSlot === undefined
     ? (existing?.payment_qr_slot ?? '')
     : String(body.paymentQrSlot ?? '').trim();
-  const paymentQrSlot = normalizeQrSlot(paymentQrSlotRaw);
+  const paymentQrSlot = normalizeQrSlot(paymentQrSlotRaw) ?? 1;
 
   const check = new Checker();
   check.required('flatNumber', flatNumber, 'Flat number is required');
@@ -214,7 +215,7 @@ function readFlat(body, { existing = null } = {}) {
     checkInDate: text(body.checkInDate),
     leaseEndDate: text(body.leaseEndDate),
     dueDate: text(body.dueDate),
-    paymentQrSlot: paymentQrSlot ? String(paymentQrSlot) : null,
+    paymentQrSlot: String(paymentQrSlot),
     members: text(body.members),
     notes: text(body.notes),
   };
@@ -974,57 +975,38 @@ export function setPaymentQr(url, slot = 1) {
 }
 
 /**
- * The admin/owner decides which QR a flat's members see.
- * Body: { assignments: [{ flatNumber, paymentQrSlot: '1'|'2'|'' }] }
- *       { flatNumber, paymentQrSlot } for one flat,
- *       { mode: 'half' } to split the active flats half QR 1 / half QR 2,
- *       { mode: 'auto' } to clear every assignment (automatic half-half).
- * An empty slot means Auto.
+ * The admin/owner manually selects QR 1 or QR 2 for each flat.
+ * Body: { assignments: [{ flatNumber, paymentQrSlot: '1'|'2' }] }
+ *       { flatNumber, paymentQrSlot } for one flat.
+ * An empty slot defaults to QR 1. There is no automatic split.
  */
 export function setPaymentQrAssignments(body) {
   const check = new Checker();
+  const list = Array.isArray(body?.assignments)
+    ? body.assignments
+    : body?.flatNumber
+      ? [body]
+      : [];
+  if (!list.length) check.fields.assignments = 'Choose at least one flat';
 
-  if (body?.mode === 'half' || body?.mode === 'auto') {
-    const all = flats.listAll();
-    const active = all.filter((row) => row.status === 'Active');
-    const pool = active.length ? active : all;
-    const half = Math.ceil(pool.length / 2);
-    for (const flat of all) {
-      if (body.mode === 'auto') {
-        flats.updateFlat(flat.id, { paymentQrSlot: null });
-      } else if (pool.some((row) => row.id === flat.id)) {
-        const index = pool.findIndex((row) => row.id === flat.id);
-        flats.updateFlat(flat.id, { paymentQrSlot: index < half ? '1' : '2' });
-      }
+  const updates = [];
+  for (const item of list) {
+    const flat = flats.findByNumber(text(item?.flatNumber));
+    const raw = String(item?.paymentQrSlot ?? '').trim();
+    if (!flat) {
+      check.fields.flatNumber = `Flat ${item?.flatNumber ?? ''} was not found`;
+      continue;
     }
-  } else {
-    const list = Array.isArray(body?.assignments)
-      ? body.assignments
-      : body?.flatNumber
-        ? [body]
-        : [];
-    if (!list.length) check.fields.assignments = 'Choose at least one flat';
+    if (!['', '1', '2'].includes(raw)) {
+      check.fields.paymentQrSlot = 'Choose QR 1 or QR 2';
+      continue;
+    }
+    updates.push({ flat, paymentQrSlot: raw || '1' });
+  }
+  check.throwIfAny();
 
-    const updates = [];
-    for (const item of list) {
-      const flat = flats.findByNumber(text(item?.flatNumber));
-      const raw = String(item?.paymentQrSlot ?? '').trim().toLowerCase();
-      const slot = raw === 'auto' ? '' : raw;
-      if (!flat) {
-        check.fields.flatNumber = `Flat ${item?.flatNumber ?? ''} was not found`;
-        continue;
-      }
-      if (!['', '1', '2'].includes(slot)) {
-        check.fields.paymentQrSlot = 'Choose QR 1, QR 2 or Auto';
-        continue;
-      }
-      updates.push({ flat, paymentQrSlot: slot || null });
-    }
-    check.throwIfAny();
-
-    for (const { flat, paymentQrSlot } of updates) {
-      flats.updateFlat(flat.id, { paymentQrSlot });
-    }
+  for (const { flat, paymentQrSlot } of updates) {
+    flats.updateFlat(flat.id, { paymentQrSlot });
   }
 
   const all = flats.listAll();

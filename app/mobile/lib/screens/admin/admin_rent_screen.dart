@@ -85,7 +85,7 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
               ? submitted
               : 'Cash';
           _chosenQrSlots['${row['flatNumber'] ?? ''}'] =
-              '${row['paymentQrSlot'] ?? ''}';
+              '${row['paymentQrSlot'] ?? '1'}';
         }
         _loading = false;
       });
@@ -343,34 +343,7 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
           'paymentQrSlot': slot,
         },
       );
-      _snack(
-        slot.isEmpty
-            ? 'Flat $flatNumber back to Auto (half-half)'
-            : 'Flat $flatNumber will see QR $slot',
-      );
-      await _load();
-    } on ApiException catch (error) {
-      _snack(error.message);
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _setQrMode(String mode) async {
-    setState(() => _busy = true);
-    try {
-      final token = await requireToken(context);
-      if (token == null) return;
-      await AppSession.api.put(
-        '/api/admin/payment-qr-assignments',
-        token: token,
-        body: <String, dynamic>{'mode': mode},
-      );
-      _snack(
-        mode == 'half'
-            ? 'Flats split half-half: first half QR 1, rest QR 2'
-            : 'All flats back to Auto (half-half)',
-      );
+      _snack('Flat $flatNumber will see QR $slot');
       await _load();
     } on ApiException catch (error) {
       _snack(error.message);
@@ -511,17 +484,12 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
             ),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(
-            initialValue: _chosenQrSlots['${row['flatNumber'] ?? ''}'] ?? '',
+            initialValue: _chosenQrSlots['${row['flatNumber'] ?? ''}'] ?? '1',
             decoration: InputDecoration(
-              labelText:
-                  'Member QR (${row['paymentQrLabel'] ?? ''}${(row['paymentQrSlot'] ?? '') == '' ? ', Auto' : ''})',
+              labelText: 'Member QR (${row['paymentQrLabel'] ?? 'QR 1'})',
               isDense: true,
             ),
             items: const <DropdownMenuItem<String>>[
-              DropdownMenuItem<String>(
-                value: '',
-                child: Text('Auto (half-half)'),
-              ),
               DropdownMenuItem<String>(value: '1', child: Text('QR 1')),
               DropdownMenuItem<String>(value: '2', child: Text('QR 2')),
             ],
@@ -710,31 +678,13 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
             ),
             const SizedBox(height: 12),
             const Text(
-              'Payment QR (UPI) - 2 QRs. You decide per flat which QR its member sees below. Auto splits active flats half QR 1, half QR 2.',
+              'Payment QR (UPI) - 2 separate QRs. Upload QR 1 and QR 2, then manually choose QR 1 or QR 2 for each flat below. The member sees only the selected QR.',
               style: TextStyle(fontSize: 12, color: AppColors.muted),
             ),
             const SizedBox(height: 8),
             _qrCard(1, _qrUrl),
             const SizedBox(height: 10),
             _qrCard(2, _qr2Url),
-            const SizedBox(height: 10),
-            Row(
-              children: <Widget>[
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _busy ? null : () => _setQrMode('half'),
-                    child: const Text('Split half-half'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: OutlinedButton(
-                    onPressed: _busy ? null : () => _setQrMode('auto'),
-                    child: const Text('Auto for all'),
-                  ),
-                ),
-              ],
-            ),
             const SizedBox(height: 14),
             if (_loading)
               const Padding(

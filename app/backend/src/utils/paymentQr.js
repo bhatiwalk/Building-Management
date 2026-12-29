@@ -1,12 +1,10 @@
 import { getSetting } from '../models/setting.model.js';
-import { listAll } from '../models/flat.model.js';
 
 /**
- * Two UPI payment QRs. QR 1 keeps the old setting key so existing
- * apps keep working; QR 2 is new. A flat's assigned slot decides
- * which QR its members see. No assignment means the automatic
- * half-half split: the first half of the active flats (flat-number
- * order) gets QR 1, the rest gets QR 2.
+ * Two separate UPI payment QRs. QR 1 keeps the old setting key so
+ * existing apps keep working; QR 2 is new. The admin/owner manually
+ * selects QR 1 or QR 2 for each flat, and that flat's members see
+ * only the selected QR. There is no automatic split.
  */
 export const QR_SETTING_KEYS = { 1: 'payment_qr_url', 2: 'payment_qr_url_2' };
 
@@ -31,33 +29,26 @@ export function getPaymentQrs() {
   };
 }
 
-/** The slot a flat effectively uses: its own assignment, else half-half. */
-export function effectiveQrSlot(flat, allFlats = null) {
-  if (!flat) return 1;
-  const assigned = normalizeQrSlot(flat.payment_qr_slot);
-  if (assigned) return assigned;
-
-  const rows = allFlats ?? listAll();
-  const active = rows.filter((row) => row.status === 'Active');
-  const pool = active.some((row) => row.flat_number === flat.flat_number) ? active : rows;
-  const index = pool.findIndex((row) => row.flat_number === flat.flat_number);
-  if (index < 0) return 1;
-  return index < Math.ceil(pool.length / 2) ? 1 : 2;
+/**
+ * The slot a flat uses: the slot the admin/owner selected for it.
+ * Old flats without a selection default to QR 1 (the migration
+ * backfills them to '1', so this is only a safety net).
+ */
+export function effectiveQrSlot(flat) {
+  return normalizeQrSlot(flat?.payment_qr_slot) ?? 1;
 }
 
 /**
- * The QR one flat's members must see. Falls back to the other QR
- * when the assigned one is not uploaded yet, so nobody is left
- * without a QR.
+ * The QR one flat's members must see: only the selected QR, never
+ * the other one. Null when that QR is not uploaded yet.
  */
-export function paymentQrForFlat(flat, allFlats = null) {
-  const slot = effectiveQrSlot(flat, allFlats);
+export function paymentQrForFlat(flat) {
+  const slot = effectiveQrSlot(flat);
   const urls = paymentQrUrls();
-  const shownSlot = urls[slot] ? slot : (urls[2] && slot === 1 ? 2 : urls[1] ? 1 : slot);
   return {
     slot,
     assignedSlot: normalizeQrSlot(flat?.payment_qr_slot),
-    url: urls[shownSlot] ?? urls[1] ?? urls[2] ?? null,
-    shownSlot,
+    url: urls[slot] ?? null,
+    shownSlot: slot,
   };
 }

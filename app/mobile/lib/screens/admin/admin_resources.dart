@@ -106,9 +106,8 @@ AdminResourceConfig flatConfig(Map<String, dynamic> options) =>
           key: 'paymentQrSlot',
           label: 'Payment QR for this flat',
           type: AdminFieldType.select,
-          hint: 'Auto splits the active flats half QR 1, half QR 2.',
+          hint: 'Manually choose which UPI QR this flat member sees.',
           options: <AdminOption>[
-            AdminOption('', 'Auto (half-half)'),
             AdminOption('1', 'QR 1'),
             AdminOption('2', 'QR 2'),
           ],

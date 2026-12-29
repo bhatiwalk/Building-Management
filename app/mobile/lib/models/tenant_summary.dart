@@ -22,16 +22,16 @@ class TenantFlat {
   final String? emergencyContact;
 
   factory TenantFlat.fromJson(Map<String, dynamic> json) => TenantFlat(
-        flatNumber: '${json['flatNumber'] ?? ''}',
-        flatType: '${json['flatType'] ?? ''}',
-        monthlyRent: (json['monthlyRent'] as num?)?.toInt() ?? 0,
-        securityDeposit: (json['securityDeposit'] as num?)?.toInt() ?? 0,
-        status: '${json['status'] ?? ''}',
-        members: json['members'] == null ? null : '${json['members']}',
-        checkInDate: json['checkInDate'] as String?,
-        leaseEndDate: json['leaseEndDate'] as String?,
-        emergencyContact: json['emergencyContact'] as String?,
-      );
+    flatNumber: '${json['flatNumber'] ?? ''}',
+    flatType: '${json['flatType'] ?? ''}',
+    monthlyRent: (json['monthlyRent'] as num?)?.toInt() ?? 0,
+    securityDeposit: (json['securityDeposit'] as num?)?.toInt() ?? 0,
+    status: '${json['status'] ?? ''}',
+    members: json['members'] == null ? null : '${json['members']}',
+    checkInDate: json['checkInDate'] as String?,
+    leaseEndDate: json['leaseEndDate'] as String?,
+    emergencyContact: json['emergencyContact'] as String?,
+  );
 }
 
 class RentStatus {
@@ -50,6 +50,8 @@ class RentStatus {
     this.screenshotUrl,
     this.submittedAt,
     this.paymentQrUrl,
+    this.paymentQrSlot,
+    this.paymentQrLabel,
   });
 
   final String period;
@@ -66,6 +68,8 @@ class RentStatus {
   final String? screenshotUrl;
   final String? submittedAt;
   final String? paymentQrUrl;
+  final int? paymentQrSlot;
+  final String? paymentQrLabel;
 
   bool get isPaid =>
       status.toLowerCase() == 'paid' || (rawStatus?.toLowerCase() == 'paid');
@@ -81,8 +85,11 @@ class RentStatus {
     final dueDate = json['dueDate'] as String?;
     // The countdown needs a full date-time. Build it from the due
     // date when the server sends only the date.
-    final dueAt = (json['dueAt'] as String?) ??
-        (dueDate != null && dueDate.isNotEmpty ? '${dueDate.substring(0, dueDate.length >= 10 ? 10 : dueDate.length)}T23:59:59' : null);
+    final dueAt =
+        (json['dueAt'] as String?) ??
+        (dueDate != null && dueDate.isNotEmpty
+            ? '${dueDate.substring(0, dueDate.length >= 10 ? 10 : dueDate.length)}T23:59:59'
+            : null);
     return RentStatus(
       period: '${json['period'] ?? ''}',
       month: '${json['month'] ?? ''}',
@@ -98,6 +105,8 @@ class RentStatus {
       screenshotUrl: json['screenshotUrl'] as String?,
       submittedAt: json['submittedAt'] as String?,
       paymentQrUrl: json['paymentQrUrl'] as String?,
+      paymentQrSlot: (json['paymentQrSlot'] as num?)?.toInt(),
+      paymentQrLabel: json['paymentQrLabel'] as String?,
     );
   }
 }
@@ -124,7 +133,9 @@ class TenantSummary {
   final String? paymentQrUrl;
 
   factory TenantSummary.fromJson(Map<String, dynamic> json) {
-    final tenant = (json['tenant'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{};
+    final tenant =
+        (json['tenant'] as Map?)?.cast<String, dynamic>() ??
+        <String, dynamic>{};
     return TenantSummary(
       name: '${tenant['name'] ?? ''}',
       flat: TenantFlat.fromJson(
@@ -132,13 +143,16 @@ class TenantSummary {
       ),
       currentPeriodLabel: '${json['currentPeriodLabel'] ?? ''}',
       currentRent: RentStatus.fromJson(
-        (json['currentRent'] as Map?)?.cast<String, dynamic>() ?? <String, dynamic>{},
+        (json['currentRent'] as Map?)?.cast<String, dynamic>() ??
+            <String, dynamic>{},
       ),
       noticesCount: (json['noticesCount'] as num?)?.toInt() ?? 0,
       openComplaints: (json['openComplaints'] as num?)?.toInt() ?? 0,
-      checkInDate: ((json['rentCycle'] as Map?)?['checkInDate'] as String?) ??
+      checkInDate:
+          ((json['rentCycle'] as Map?)?['checkInDate'] as String?) ??
           ((json['flat'] as Map?)?['checkInDate'] as String?),
-      paymentQrUrl: (json['paymentQrUrl'] as String?) ??
+      paymentQrUrl:
+          (json['paymentQrUrl'] as String?) ??
           ((json['currentRent'] as Map?)?['paymentQrUrl'] as String?),
     );
   }
