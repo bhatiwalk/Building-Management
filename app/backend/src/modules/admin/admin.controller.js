@@ -105,7 +105,10 @@ export function paymentQrHandler(req, res) {
 }
 export async function uploadPaymentQrHandler(req, res) {
   const url = await saveImageUpload(req, 'qr');
-  sendJson(res, 200, service.setPaymentQr(url));
+  sendJson(res, 200, service.setPaymentQr(url, req.query.get('slot') ?? 1));
+}
+export async function setPaymentQrAssignmentsHandler(req, res) {
+  sendJson(res, 200, service.setPaymentQrAssignments(await body(req)));
 }
 
 /* Complaints */

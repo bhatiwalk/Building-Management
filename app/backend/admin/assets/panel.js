@@ -121,6 +121,7 @@ const RESOURCES = {
       { k: 'securityDeposit', label: 'Deposit', money: true },
       { k: 'checkInDate', label: 'Check-in', value: (row) => shortMonth(row.checkInDate) },
       { k: 'dueDate', label: 'Rent Due', value: (row) => row.dueDate || '—' },
+      { k: 'paymentQrSlot', label: 'Payment QR', value: (row) => row.paymentQrLabel ? `${row.paymentQrLabel}${row.paymentQrSlot ? '' : ' (Auto)'}` : '—' },
       { k: 'leaseEndDate', label: 'Lease End', value: (row) => shortMonth(row.leaseEndDate) },
       { k: 'status', label: 'Status', badge: true },
     ],
@@ -137,6 +138,7 @@ const RESOURCES = {
       { k: 'checkInDate', label: 'Check-in date', type: 'date' },
       { k: 'leaseEndDate', label: 'Lease end date', type: 'date' },
       { k: 'dueDate', label: 'Rent due date', type: 'date', hint: 'The day is used for every month. Empty: no due date in the app.' },
+      { k: 'paymentQrSlot', label: 'Payment QR for this flat', type: 'select', options: [{ value: '', label: 'Auto — half flats QR 1, half QR 2' }, { value: '1', label: 'QR 1' }, { value: '2', label: 'QR 2' }], hint: 'Which UPI QR this flat member sees. Auto splits the active flats half and half.' },
       { k: 'members', label: 'Family members', type: 'number' },
       { k: 'notes', label: 'Notes', type: 'textarea', full: true },
     ],
@@ -785,6 +787,13 @@ const rent = {
                  <span>View</span>
                </a>`
             : '—';
+          const qrAssigned = String(row.paymentQrSlot ?? '');
+          const qrCell = `<select class="form-select form-select-sm" data-qr-for="${esc(row.flatNumber)}" style="min-width:110px">
+              <option value=""${qrAssigned === '' ? ' selected' : ''}>Auto (half-half)</option>
+              <option value="1"${qrAssigned === '1' ? ' selected' : ''}>QR 1</option>
+              <option value="2"${qrAssigned === '2' ? ' selected' : ''}>QR 2</option>
+            </select>
+            <div class="text-muted small">Now: ${esc(row.paymentQrLabel ?? '')}${qrAssigned ? '' : ' (Auto)'}</div>`;
           const action = row.status === 'Paid'
             ? `<button class="btn btn-outline-secondary btn-sm" data-unpay="${esc(row.id)}">Undo</button>`
             : awaiting
@@ -800,13 +809,14 @@ const rent = {
           <td>${esc(row.paidDate ?? '—')}</td>
           <td>${esc(row.receiptNo ?? '—')}</td>
           <td>${screenshotCell}</td>
+          <td>${qrCell}</td>
           <td class="text-end text-nowrap">
             ${action}
             <button class="btn btn-outline-danger btn-sm" data-del="${esc(row.id)}"><i class="bi bi-trash"></i></button>
           </td>
         </tr>`;
         }).join('')
-      : `<tr><td colspan="10" class="text-muted">No bills for this month. Use "Generate bills". Next month's bill is created automatically when a payment is collected.</td></tr>`;
+      : `<tr><td colspan="11" class="text-muted">No bills for this month. Use "Generate bills". Next month's bill is created automatically when a payment is collected.</td></tr>`;
 
     return `
       <div class="page-header">
@@ -829,15 +839,29 @@ const rent = {
 
       <div class="card mb-4">
         <div class="card-body">
-          <h5 class="card-title mb-3">Payment QR (UPI)</h5>
-          <p class="text-muted">Upload the QR image. It shows in the tenant app.</p>
-          <div class="d-flex gap-3 align-items-start flex-wrap">
-            ${data.paymentQrUrl ? `<img src="${esc(data.paymentQrUrl)}" alt="Payment QR" style="width:180px;height:180px;object-fit:contain;border:1px solid #dee2e6;border-radius:8px" />` : '<p class="text-muted mb-0">No QR uploaded yet.</p>'}
-            <div>
-              <input type="file" class="form-control" id="qr-file" accept="image/png,image/jpeg,image/webp" />
-              <button class="btn btn-primary mt-2" id="qr-upload" type="button">Upload QR</button>
-              <p class="text-muted small mt-2 mb-0" id="qr-status"></p>
-            </div>
+          <h5 class="card-title mb-3">Payment QR (UPI) — 2 QRs</h5>
+          <p class="text-muted">Upload both QRs. You decide per flat (table below, or Flats form) which QR its member sees. With no choice, the active flats split automatically: first half QR 1, second half QR 2.</p>
+          <div class="row g-3">
+            ${[1, 2].map((slot) => {
+              const url = slot === 1 ? data.paymentQrUrl : data.paymentQr2Url;
+              return `<div class="col-md-6">
+                <div class="border rounded p-3 h-100">
+                  <h6 class="mb-2">QR ${slot}</h6>
+                  <div class="d-flex gap-3 align-items-start flex-wrap">
+                    ${url ? `<img src="${esc(url)}" alt="Payment QR ${slot}" style="width:140px;height:140px;object-fit:contain;border:1px solid #dee2e6;border-radius:8px" />` : '<p class="text-muted mb-0">No QR uploaded yet.</p>'}
+                    <div>
+                      <input type="file" class="form-control" id="qr${slot}-file" accept="image/png,image/jpeg,image/webp" />
+                      <button class="btn btn-primary mt-2" id="qr${slot}-upload" type="button">Upload QR ${slot}</button>
+                      <p class="text-muted small mt-2 mb-0" id="qr${slot}-status"></p>
+                    </div>
+                  </div>
+                </div>
+              </div>`;
+            }).join('')}
+          </div>
+          <div class="d-flex gap-2 mt-3 flex-wrap">
+            <button class="btn btn-outline-primary btn-sm" id="qr-half" type="button">Split half-half now (QR 1 / QR 2)</button>
+            <button class="btn btn-outline-secondary btn-sm" id="qr-auto" type="button">Back to Auto for all flats</button>
           </div>
         </div>
       </div>
@@ -860,7 +884,7 @@ const rent = {
             <span class="text-muted">${esc(data.period)}</span>
           </div>
           <div class="table-responsive"><table class="table table-hover mb-0">
-            <thead><tr><th>Flat</th><th>Tenant</th><th>Rent</th><th>Status</th><th>Payment Method</th><th>Due Date</th><th>Paid Date</th><th>Receipt</th><th>Screenshot</th><th class="text-end">Action</th></tr></thead>
+            <thead><tr><th>Flat</th><th>Tenant</th><th>Rent</th><th>Status</th><th>Payment Method</th><th>Due Date</th><th>Paid Date</th><th>Receipt</th><th>Screenshot</th><th>Member QR</th><th class="text-end">Action</th></tr></thead>
             <tbody id="payments-rows">${rows}</tbody>
           </table></div>
         </div>
@@ -873,21 +897,48 @@ const rent = {
       render();
     };
 
-    const qrUpload = root.querySelector('#qr-upload');
-    if (qrUpload) qrUpload.onclick = async () => {
-      const fileInput = root.querySelector('#qr-file');
-      const status = root.querySelector('#qr-status');
-      const file = fileInput?.files?.[0];
-      if (!file) { status.textContent = 'Choose a QR image first.'; return; }
+    for (const slot of [1, 2]) {
+      const qrUpload = root.querySelector(`#qr${slot}-upload`);
+      if (qrUpload) qrUpload.onclick = async () => {
+        const fileInput = root.querySelector(`#qr${slot}-file`);
+        const status = root.querySelector(`#qr${slot}-status`);
+        const file = fileInput?.files?.[0];
+        if (!file) { status.textContent = 'Choose a QR image first.'; return; }
+        try {
+          const token = localStorage.getItem(TOKEN_KEY);
+          const response = await fetch(`/api/admin/payment-qr?slot=${slot}`, { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': file.type || 'image/png' }, body: file });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok) throw new Error(data.error || 'Upload failed');
+          toast(`QR ${slot} uploaded`);
+          render();
+        } catch (error) { status.textContent = error.message; toast(error.message, true); }
+      };
+    }
+
+    const setQrMode = async (mode, message) => {
       try {
-        const token = localStorage.getItem(TOKEN_KEY);
-        const response = await fetch('/api/admin/payment-qr', { method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': file.type || 'image/png' }, body: file });
-        const data = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(data.error || 'Upload failed');
-        toast('Payment QR uploaded');
+        await api('/api/admin/payment-qr-assignments', { method: 'PUT', body: { mode } });
+        toast(message);
         render();
-      } catch (error) { status.textContent = error.message; toast(error.message, true); }
+      } catch (error) { toast(error.message, true); }
     };
+    const qrHalf = root.querySelector('#qr-half');
+    if (qrHalf) qrHalf.onclick = () => setQrMode('half', 'Flats split half-half: first half QR 1, rest QR 2');
+    const qrAuto = root.querySelector('#qr-auto');
+    if (qrAuto) qrAuto.onclick = () => setQrMode('auto', 'All flats back to Auto (half-half)');
+
+    root.querySelector('#payments-rows')?.addEventListener('change', async (event) => {
+      const select = event.target.closest('[data-qr-for]');
+      if (!select) return;
+      try {
+        await api('/api/admin/payment-qr-assignments', {
+          method: 'PUT',
+          body: { flatNumber: select.dataset.qrFor, paymentQrSlot: select.value },
+        });
+        toast(select.value ? `Flat ${select.dataset.qrFor} will see QR ${select.value}` : `Flat ${select.dataset.qrFor} back to Auto`);
+        render();
+      } catch (error) { toast(error.message, true); }
+    });
 
     root.querySelector('#generate').onclick = async () => {
       try {

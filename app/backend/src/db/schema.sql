@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS flats (
   check_in_date    TEXT,
   lease_end_date   TEXT,
   due_date         TEXT,                    -- rent due date set by the admin for this flat
+  payment_qr_slot  TEXT CHECK (payment_qr_slot IN ('1', '2')), -- which UPI QR this flat's members see; NULL = auto half-half
   members          TEXT,
   status           TEXT NOT NULL DEFAULT 'Active' CHECK (status IN ('Active', 'Vacant', 'Pending')),
   notes            TEXT,

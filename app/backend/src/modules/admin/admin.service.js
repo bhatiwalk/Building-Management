@@ -14,7 +14,8 @@ import * as expenses from '../../models/expense.model.js';
 import * as waterBills from '../../models/waterBill.model.js';
 import * as parking from '../../models/parking.model.js';
 import * as vendors from '../../models/vendor.model.js';
-import { getSetting, setSetting } from '../../models/setting.model.js';
+import { setSetting } from '../../models/setting.model.js';
+import { QR_SETTING_KEYS, getPaymentQrs, normalizeQrSlot, paymentQrForFlat } from '../../utils/paymentQr.js';
 import * as leaving from '../../models/leaving.model.js';
 import * as lightBills from '../../models/lightBill.model.js';
 import { notifyFlatTenant, notifyRoles, notifyUser } from '../notifications/notifications.service.js';
@@ -159,15 +160,32 @@ export function dashboard() {
 /* Flats                                                               */
 /* ------------------------------------------------------------------ */
 
+/* The QR a flat's members effectively see, plus its label. */
+function flatQrExtra(row, allFlats = null) {
+  const qr = paymentQrForFlat(row, allFlats);
+  return {
+    paymentQrEffectiveSlot: qr.slot,
+    paymentQrLabel: `QR ${qr.slot}`,
+    paymentQrUrl: qr.url,
+  };
+}
+
 function readFlat(body, { existing = null } = {}) {
   const flatNumber = text(body.flatNumber) ?? existing?.flat_number ?? null;
   const flatType = text(body.flatType) ?? existing?.flat_type ?? '2 BHK';
   const status = text(body.status) ?? existing?.status ?? 'Vacant';
+  // '' / absent on create = Auto (half-half). On edit, an absent
+  // field keeps the saved assignment; '' clears it back to Auto.
+  const paymentQrSlotRaw = body.paymentQrSlot === undefined
+    ? (existing?.payment_qr_slot ?? '')
+    : String(body.paymentQrSlot ?? '').trim();
+  const paymentQrSlot = normalizeQrSlot(paymentQrSlotRaw);
 
   const check = new Checker();
   check.required('flatNumber', flatNumber, 'Flat number is required');
   check.oneOf('flatType', flatType, FLAT_TYPES);
   check.oneOf('status', status, FLAT_STATUS);
+  check.oneOf('paymentQrSlot', paymentQrSlotRaw, ['', '1', '2']);
   check.int('monthlyRent', body.monthlyRent);
   check.int('securityDeposit', body.securityDeposit);
   check.date('checkInDate', body.checkInDate);
@@ -196,6 +214,7 @@ function readFlat(body, { existing = null } = {}) {
     checkInDate: text(body.checkInDate),
     leaseEndDate: text(body.leaseEndDate),
     dueDate: text(body.dueDate),
+    paymentQrSlot: paymentQrSlot ? String(paymentQrSlot) : null,
     members: text(body.members),
     notes: text(body.notes),
   };
@@ -205,6 +224,7 @@ export function listFlats() {
   const period = currentPeriod();
   const payments = new Map(rent.listByPeriod(period).map((row) => [row.flat_number, row]));
   const stats = flats.countByStatus() ?? {};
+  const allFlats = flats.listAll();
 
   return {
     period,
@@ -213,10 +233,12 @@ export function listFlats() {
       occupied: stats.occupied ?? 0,
       vacant: stats.vacant ?? 0,
     },
-    flats: flats.listAll().map((row) =>
+    ...getPaymentQrs(),
+    flats: allFlats.map((row) =>
       flatDto(row, {
         currentRent: rentDto(payments.get(row.flat_number), { checkInDate: row.check_in_date, dueDate: row.due_date }),
         rentCycle: rentCycle(row.check_in_date, new Date(), row.due_date),
+        ...flatQrExtra(row, allFlats),
       }),
     ),
   };
@@ -228,7 +250,7 @@ export function createFlat(body) {
   flats.insertFlat({ id, ...data });
   const flat = flats.findById(id);
   if (data.status === 'Vacant') notifyVacantFlat(flat);
-  return { flat: flatDto(flat) };
+  return { flat: flatDto(flat, flatQrExtra(flat)) };
 }
 
 export function notifyVacantFlatById(id) {
@@ -253,7 +275,7 @@ export function updateFlat(id, body) {
   if (updatedFlat.status === 'Vacant' && existing.status !== 'Vacant') {
     notifyVacantFlat(updatedFlat);
   }
-  return { flat: flatDto(updatedFlat) };
+  return { flat: flatDto(updatedFlat, flatQrExtra(updatedFlat)) };
 }
 
 /**
@@ -694,14 +716,20 @@ export function deleteOwner(id) {
 
 export function listRent(period) {
   const value = mustBePeriod(period);
-  const flatRows = new Map(flats.listAll().map((row) => [row.flat_number, row]));
+  const allFlats = flats.listAll();
+  const flatRows = new Map(allFlats.map((row) => [row.flat_number, row]));
   const rows = rent.listByPeriod(value);
-  const enriched = rows.map((row) => rentDto(row, {
-    tenantName: flatRows.get(row.flat_number)?.tenant_name ?? null,
-    monthlyRent: flatRows.get(row.flat_number)?.monthly_rent ?? 0,
-    checkInDate: flatRows.get(row.flat_number)?.check_in_date ?? null,
-    dueDate: flatRows.get(row.flat_number)?.due_date ?? null,
-  }));
+  const enriched = rows.map((row) => {
+    const flat = flatRows.get(row.flat_number);
+    return rentDto(row, {
+      tenantName: flat?.tenant_name ?? null,
+      monthlyRent: flat?.monthly_rent ?? 0,
+      checkInDate: flat?.check_in_date ?? null,
+      dueDate: flat?.due_date ?? null,
+      paymentQrSlot: flat?.payment_qr_slot ?? null,
+      ...(flat ? flatQrExtra(flat, allFlats) : { paymentQrEffectiveSlot: 1, paymentQrLabel: 'QR 1' }),
+    });
+  });
   const overdue = enriched.filter((row) => row.status === 'Overdue');
 
   return {
@@ -715,7 +743,7 @@ export function listRent(period) {
     },
     payments: enriched,
     methods: PAY_METHODS,
-    paymentQrUrl: getSetting('payment_qr_url'),
+    ...getPaymentQrs(),
   };
 }
 
@@ -934,12 +962,76 @@ export function setLeavingStatus(id, body) {
 }
 
 export function getPaymentQr() {
-  return { paymentQrUrl: getSetting('payment_qr_url') };
+  return getPaymentQrs();
 }
 
-export function setPaymentQr(url) {
-  setSetting('payment_qr_url', url);
-  return { paymentQrUrl: url };
+/** Uploads into slot 1 (old key, default) or slot 2 (?slot=2). */
+export function setPaymentQr(url, slot = 1) {
+  const qrSlot = normalizeQrSlot(slot) ?? (String(slot ?? '').trim() === '' ? 1 : null);
+  if (!qrSlot) throw badRequest('Choose QR 1 or QR 2');
+  setSetting(QR_SETTING_KEYS[qrSlot], url);
+  return { ...getPaymentQrs(), slot: qrSlot };
+}
+
+/**
+ * The admin/owner decides which QR a flat's members see.
+ * Body: { assignments: [{ flatNumber, paymentQrSlot: '1'|'2'|'' }] }
+ *       { flatNumber, paymentQrSlot } for one flat,
+ *       { mode: 'half' } to split the active flats half QR 1 / half QR 2,
+ *       { mode: 'auto' } to clear every assignment (automatic half-half).
+ * An empty slot means Auto.
+ */
+export function setPaymentQrAssignments(body) {
+  const check = new Checker();
+
+  if (body?.mode === 'half' || body?.mode === 'auto') {
+    const all = flats.listAll();
+    const active = all.filter((row) => row.status === 'Active');
+    const pool = active.length ? active : all;
+    const half = Math.ceil(pool.length / 2);
+    for (const flat of all) {
+      if (body.mode === 'auto') {
+        flats.updateFlat(flat.id, { paymentQrSlot: null });
+      } else if (pool.some((row) => row.id === flat.id)) {
+        const index = pool.findIndex((row) => row.id === flat.id);
+        flats.updateFlat(flat.id, { paymentQrSlot: index < half ? '1' : '2' });
+      }
+    }
+  } else {
+    const list = Array.isArray(body?.assignments)
+      ? body.assignments
+      : body?.flatNumber
+        ? [body]
+        : [];
+    if (!list.length) check.fields.assignments = 'Choose at least one flat';
+
+    const updates = [];
+    for (const item of list) {
+      const flat = flats.findByNumber(text(item?.flatNumber));
+      const raw = String(item?.paymentQrSlot ?? '').trim().toLowerCase();
+      const slot = raw === 'auto' ? '' : raw;
+      if (!flat) {
+        check.fields.flatNumber = `Flat ${item?.flatNumber ?? ''} was not found`;
+        continue;
+      }
+      if (!['', '1', '2'].includes(slot)) {
+        check.fields.paymentQrSlot = 'Choose QR 1, QR 2 or Auto';
+        continue;
+      }
+      updates.push({ flat, paymentQrSlot: slot || null });
+    }
+    check.throwIfAny();
+
+    for (const { flat, paymentQrSlot } of updates) {
+      flats.updateFlat(flat.id, { paymentQrSlot });
+    }
+  }
+
+  const all = flats.listAll();
+  return {
+    ...getPaymentQrs(),
+    flats: all.map((row) => flatDto(row, flatQrExtra(row, all))),
+  };
 }
 
 export function deleteRentRecord(id) {

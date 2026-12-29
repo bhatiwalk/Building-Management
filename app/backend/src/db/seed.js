@@ -275,12 +275,17 @@ function ensureDemoFlat() {
   return changed;
 }
 
-/** Demo rent QR image when the admin has not uploaded one yet. */
+/** Demo rent QR images when the admin has not uploaded them yet. */
 function ensureDemoQr() {
-  const existing = one("SELECT value FROM app_settings WHERE key = 'payment_qr_url'");
-  if (existing) return false;
-  run("INSERT INTO app_settings (key, value) VALUES ('payment_qr_url', ?)", [DEMO_QR_URL]);
-  return true;
+  let changed = false;
+  for (const key of ['payment_qr_url', 'payment_qr_url_2']) {
+    const existing = one('SELECT value FROM app_settings WHERE key = ?', [key]);
+    if (!existing) {
+      run('INSERT INTO app_settings (key, value) VALUES (?, ?)', [key, DEMO_QR_URL]);
+      changed = true;
+    }
+  }
+  return changed;
 }
 
 /** Adds the demo staff rows to a database that has none. */

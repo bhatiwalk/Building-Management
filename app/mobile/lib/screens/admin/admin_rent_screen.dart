@@ -28,8 +28,10 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
   Map<String, dynamic> _overdue = const <String, dynamic>{};
   List<String> _methods = const <String>['Cash', 'Card', 'UPI'];
   String? _qrUrl;
+  String? _qr2Url;
   List<Map<String, dynamic>> _leaving = const <Map<String, dynamic>>[];
   final Map<String, String> _chosenMethods = <String, String>{};
+  final Map<String, String> _chosenQrSlots = <String, String>{};
   String? _error;
   bool _loading = true;
   bool _busy = false;
@@ -48,7 +50,10 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
       _error = null;
     });
     try {
-      final data = await AppSession.api.get('/api/admin/rent?period=$_period', token: token);
+      final data = await AppSession.api.get(
+        '/api/admin/rent?period=$_period',
+        token: token,
+      );
       if (!mounted) return;
       final payments = ((data['payments'] as List?) ?? const <dynamic>[])
           .whereType<Map>()
@@ -56,21 +61,31 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
           .toList();
       setState(() {
         _payments = payments;
-        _totals = (data['totals'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
-        _overdue = (data['overdue'] as Map?)?.cast<String, dynamic>() ?? const <String, dynamic>{};
+        _totals =
+            (data['totals'] as Map?)?.cast<String, dynamic>() ??
+            const <String, dynamic>{};
+        _overdue =
+            (data['overdue'] as Map?)?.cast<String, dynamic>() ??
+            const <String, dynamic>{};
         final methods = data['methods'];
         if (methods is List && methods.isNotEmpty) {
           _methods = methods.map((m) => '$m').toList();
         }
         _qrUrl = data['paymentQrUrl'] as String?;
+        _qr2Url = data['paymentQr2Url'] as String?;
         _chosenMethods.clear();
+        _chosenQrSlots.clear();
         for (final row in payments) {
           final id = '${row['id']}';
-          final awaiting = row['submittedAt'] != null && row['status'] != 'Paid';
+          final awaiting =
+              row['submittedAt'] != null && row['status'] != 'Paid';
           final submitted = row['method'] as String?;
-          _chosenMethods[id] = awaiting && submitted != null && submitted.isNotEmpty
+          _chosenMethods[id] =
+              awaiting && submitted != null && submitted.isNotEmpty
               ? submitted
               : 'Cash';
+          _chosenQrSlots['${row['flatNumber'] ?? ''}'] =
+              '${row['paymentQrSlot'] ?? ''}';
         }
         _loading = false;
       });
@@ -88,7 +103,10 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
 
     // Leaving requests sit on this same page in the web panel too.
     try {
-      final leavingData = await AppSession.api.get('/api/admin/leaving', token: token);
+      final leavingData = await AppSession.api.get(
+        '/api/admin/leaving',
+        token: token,
+      );
       if (!mounted) return;
       setState(() {
         _leaving = ((leavingData['leaving'] as List?) ?? const <dynamic>[])
@@ -101,7 +119,10 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
     }
   }
 
-  Future<void> _setLeavingStatus(Map<String, dynamic> row, String status) async {
+  Future<void> _setLeavingStatus(
+    Map<String, dynamic> row,
+    String status,
+  ) async {
     setState(() => _busy = true);
     try {
       final token = await requireToken(context);
@@ -111,7 +132,11 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
         token: token,
         body: <String, dynamic>{'status': status},
       );
-      _snack(status == 'Approved' ? 'Leaving request approved' : 'Leaving request rejected');
+      _snack(
+        status == 'Approved'
+            ? 'Leaving request approved'
+            : 'Leaving request rejected',
+      );
       await _load();
     } on ApiException catch (error) {
       _snack(error.message);
@@ -138,7 +163,10 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
               Expanded(
                 child: Text(
                   'Flat ${row['flatNumber'] ?? ''} · ${row['tenantName'] ?? '—'}',
-                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               StatusBadge(status),
@@ -163,13 +191,19 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: <Widget>[
                 FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.navy),
-                  onPressed: _busy ? null : () => _setLeavingStatus(row, 'Approved'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.navy,
+                  ),
+                  onPressed: _busy
+                      ? null
+                      : () => _setLeavingStatus(row, 'Approved'),
                   child: const Text('Approve'),
                 ),
                 const SizedBox(width: 8),
                 OutlinedButton(
-                  onPressed: _busy ? null : () => _setLeavingStatus(row, 'Rejected'),
+                  onPressed: _busy
+                      ? null
+                      : () => _setLeavingStatus(row, 'Rejected'),
                   child: const Text('Reject'),
                 ),
               ],
@@ -182,7 +216,8 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
 
   void _snack(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
   }
 
   Future<void> _generate() async {
@@ -195,7 +230,9 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
         token: token,
         body: <String, dynamic>{'period': _period},
       );
-      _snack('${data['created'] ?? 0} bill(s) created for ${periodLabel(_period)}');
+      _snack(
+        '${data['created'] ?? 0} bill(s) created for ${periodLabel(_period)}',
+      );
       await _load();
     } on ApiException catch (error) {
       _snack(error.message);
@@ -204,7 +241,10 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
     }
   }
 
-  Future<void> _markPaid(Map<String, dynamic> row, {required bool approval}) async {
+  Future<void> _markPaid(
+    Map<String, dynamic> row, {
+    required bool approval,
+  }) async {
     final id = '${row['id']}';
     final method = _chosenMethods[id] ?? 'Cash';
     setState(() => _busy = true);
@@ -218,11 +258,15 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
       );
       final next = (data['nextBill'] as Map?)?.cast<String, dynamic>();
       final nextDue = next?['dueDate'] as String?;
-      _snack(approval
-          ? (nextDue != null
-              ? 'Payment approved. Rent collected. Next month due $nextDue.'
-              : 'Payment approved. Rent collected.')
-          : (nextDue != null ? 'Rent marked paid. Next month due $nextDue.' : 'Rent marked paid'));
+      _snack(
+        approval
+            ? (nextDue != null
+                  ? 'Payment approved. Rent collected. Next month due $nextDue.'
+                  : 'Payment approved. Rent collected.')
+            : (nextDue != null
+                  ? 'Rent marked paid. Next month due $nextDue.'
+                  : 'Rent marked paid'),
+      );
       await _load();
     } on ApiException catch (error) {
       _snack(error.message);
@@ -263,7 +307,10 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Delete', style: TextStyle(color: AppColors.roseInk)),
+            child: const Text(
+              'Delete',
+              style: TextStyle(color: AppColors.roseInk),
+            ),
           ),
         ],
       ),
@@ -283,7 +330,56 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
     }
   }
 
-  Future<void> _uploadQr() async {
+  Future<void> _setQrSlot(String flatNumber, String slot) async {
+    setState(() => _busy = true);
+    try {
+      final token = await requireToken(context);
+      if (token == null) return;
+      await AppSession.api.put(
+        '/api/admin/payment-qr-assignments',
+        token: token,
+        body: <String, dynamic>{
+          'flatNumber': flatNumber,
+          'paymentQrSlot': slot,
+        },
+      );
+      _snack(
+        slot.isEmpty
+            ? 'Flat $flatNumber back to Auto (half-half)'
+            : 'Flat $flatNumber will see QR $slot',
+      );
+      await _load();
+    } on ApiException catch (error) {
+      _snack(error.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _setQrMode(String mode) async {
+    setState(() => _busy = true);
+    try {
+      final token = await requireToken(context);
+      if (token == null) return;
+      await AppSession.api.put(
+        '/api/admin/payment-qr-assignments',
+        token: token,
+        body: <String, dynamic>{'mode': mode},
+      );
+      _snack(
+        mode == 'half'
+            ? 'Flats split half-half: first half QR 1, rest QR 2'
+            : 'All flats back to Auto (half-half)',
+      );
+      await _load();
+    } on ApiException catch (error) {
+      _snack(error.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _uploadQr(int slot) async {
     final picked = await ImagePicker().pickImage(
       source: ImageSource.gallery,
       maxWidth: 800,
@@ -297,19 +393,77 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
       final token = await requireToken(context);
       if (token == null) return;
       await AppSession.api.postImage(
-        '/api/admin/payment-qr',
+        '/api/admin/payment-qr?slot=$slot',
         bytes: Uint8List.fromList(bytes),
         contentType: picked.mimeType ?? 'image/png',
         method: 'UPI',
         token: token,
       );
-      _snack('Payment QR uploaded');
+      _snack('QR $slot uploaded');
       await _load();
     } on ApiException catch (error) {
       _snack(error.message);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  Widget _qrCard(int slot, String? url) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Row(
+        children: <Widget>[
+          if (url != null && url.isNotEmpty)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: Image.network(
+                fullImageUrl(url),
+                width: 64,
+                height: 64,
+                fit: BoxFit.contain,
+                errorBuilder: (_, _, _) => const SizedBox(
+                  width: 64,
+                  height: 64,
+                  child: Icon(Icons.qr_code_rounded, color: AppColors.muted),
+                ),
+              ),
+            )
+          else
+            const Icon(Icons.qr_code_rounded, size: 40, color: AppColors.muted),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  'Payment QR $slot (UPI)',
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  url != null && url.isNotEmpty
+                      ? 'Shown to flats assigned QR $slot.'
+                      : 'No QR uploaded yet.',
+                  style: const TextStyle(fontSize: 12, color: AppColors.muted),
+                ),
+              ],
+            ),
+          ),
+          OutlinedButton(
+            onPressed: _busy ? null : () => _uploadQr(slot),
+            child: const Text('Upload'),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _billCard(Map<String, dynamic> row) {
@@ -334,7 +488,10 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
               Expanded(
                 child: Text(
                   'Flat ${row['flatNumber'] ?? ''} · ${row['tenantName'] ?? '—'}',
-                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               StatusBadge(awaiting ? 'Awaiting approval' : status),
@@ -345,12 +502,41 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
             '${money(amount)} · Due ${row['dueDate'] != null ? shortDate('${row['dueDate']}') : 'No due date set'}',
             style: const TextStyle(fontSize: 12, color: AppColors.muted),
           ),
-          if (row['paidDate'] != null || (row['receiptNo'] as String?)?.isNotEmpty == true)
+          if (row['paidDate'] != null ||
+              (row['receiptNo'] as String?)?.isNotEmpty == true)
             Text(
               '${row['paidDate'] != null ? 'Paid ${shortDate('${row['paidDate']}')}' : ''}'
               '${row['receiptNo'] != null ? ' · Receipt ${row['receiptNo']}' : ''}',
               style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
             ),
+          const SizedBox(height: 8),
+          DropdownButtonFormField<String>(
+            initialValue: _chosenQrSlots['${row['flatNumber'] ?? ''}'] ?? '',
+            decoration: InputDecoration(
+              labelText:
+                  'Member QR (${row['paymentQrLabel'] ?? ''}${(row['paymentQrSlot'] ?? '') == '' ? ', Auto' : ''})',
+              isDense: true,
+            ),
+            items: const <DropdownMenuItem<String>>[
+              DropdownMenuItem<String>(
+                value: '',
+                child: Text('Auto (half-half)'),
+              ),
+              DropdownMenuItem<String>(value: '1', child: Text('QR 1')),
+              DropdownMenuItem<String>(value: '2', child: Text('QR 2')),
+            ],
+            onChanged: _busy
+                ? null
+                : (value) {
+                    if (value != null) {
+                      setState(
+                        () => _chosenQrSlots['${row['flatNumber'] ?? ''}'] =
+                            value,
+                      );
+                      _setQrSlot('${row['flatNumber'] ?? ''}', value);
+                    }
+                  },
+          ),
           const SizedBox(height: 8),
           Row(
             children: <Widget>[
@@ -367,7 +553,10 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
                       errorBuilder: (_, _, _) => const SizedBox(
                         width: 52,
                         height: 52,
-                        child: Icon(Icons.broken_image_rounded, color: AppColors.muted),
+                        child: Icon(
+                          Icons.broken_image_rounded,
+                          color: AppColors.muted,
+                        ),
                       ),
                     ),
                   ),
@@ -377,7 +566,10 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
               if (status == 'Paid') ...<Widget>[
                 Text(
                   '${row['method'] ?? ''}',
-                  style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const Spacer(),
                 OutlinedButton(
@@ -393,7 +585,12 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
                       isDense: true,
                     ),
                     items: _methods
-                        .map((m) => DropdownMenuItem<String>(value: m, child: Text(m)))
+                        .map(
+                          (m) => DropdownMenuItem<String>(
+                            value: m,
+                            child: Text(m),
+                          ),
+                        )
                         .toList(),
                     onChanged: (value) {
                       if (value != null) {
@@ -404,14 +601,22 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
                 ),
                 const SizedBox(width: 10),
                 FilledButton(
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.navy),
-                  onPressed: _busy ? null : () => _markPaid(row, approval: awaiting),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.navy,
+                  ),
+                  onPressed: _busy
+                      ? null
+                      : () => _markPaid(row, approval: awaiting),
                   child: Text(awaiting ? 'Approve' : 'Collect'),
                 ),
               ],
               IconButton(
                 tooltip: 'Delete',
-                icon: const Icon(Icons.delete_rounded, size: 18, color: AppColors.roseInk),
+                icon: const Icon(
+                  Icons.delete_rounded,
+                  size: 18,
+                  color: AppColors.roseInk,
+                ),
                 onPressed: _busy ? null : () => _delete(row),
               ),
             ],
@@ -452,7 +657,10 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
                   child: Text(
                     periodLabel(_period),
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
                 IconButton(
@@ -469,7 +677,9 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
               mainAxisAlignment: MainAxisAlignment.end,
               children: <Widget>[
                 FilledButton.icon(
-                  style: FilledButton.styleFrom(backgroundColor: AppColors.navy),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.navy,
+                  ),
                   onPressed: _busy ? null : _generate,
                   icon: const Icon(Icons.add_rounded, size: 18),
                   label: const Text('Generate bills'),
@@ -480,7 +690,10 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
             Row(
               children: <Widget>[
                 Expanded(
-                  child: StatTile(label: 'Collected ($paidCount/$total)', value: money(collected)),
+                  child: StatTile(
+                    label: 'Collected ($paidCount/$total)',
+                    value: money(collected),
+                  ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -490,61 +703,37 @@ class _AdminRentScreenState extends State<AdminRentScreen> {
                   ),
                 ),
                 const SizedBox(width: 10),
-                Expanded(child: StatTile(label: 'Pending', value: money(pending))),
+                Expanded(
+                  child: StatTile(label: 'Pending', value: money(pending)),
+                ),
               ],
             ),
             const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Row(
-                children: <Widget>[
-                  if (_qrUrl != null && _qrUrl!.isNotEmpty)
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: Image.network(
-                        fullImageUrl(_qrUrl!),
-                        width: 64,
-                        height: 64,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => const SizedBox(
-                          width: 64,
-                          height: 64,
-                          child: Icon(Icons.qr_code_rounded, color: AppColors.muted),
-                        ),
-                      ),
-                    )
-                  else
-                    const Icon(Icons.qr_code_rounded, size: 40, color: AppColors.muted),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: <Widget>[
-                        const Text(
-                          'Payment QR (UPI)',
-                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _qrUrl != null && _qrUrl!.isNotEmpty
-                              ? 'Shown in the member app.'
-                              : 'No QR uploaded yet.',
-                          style: const TextStyle(fontSize: 12, color: AppColors.muted),
-                        ),
-                      ],
-                    ),
+            const Text(
+              'Payment QR (UPI) - 2 QRs. You decide per flat which QR its member sees below. Auto splits active flats half QR 1, half QR 2.',
+              style: TextStyle(fontSize: 12, color: AppColors.muted),
+            ),
+            const SizedBox(height: 8),
+            _qrCard(1, _qrUrl),
+            const SizedBox(height: 10),
+            _qrCard(2, _qr2Url),
+            const SizedBox(height: 10),
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _busy ? null : () => _setQrMode('half'),
+                    child: const Text('Split half-half'),
                   ),
-                  OutlinedButton(
-                    onPressed: _busy ? null : _uploadQr,
-                    child: const Text('Upload'),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _busy ? null : () => _setQrMode('auto'),
+                    child: const Text('Auto for all'),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
             const SizedBox(height: 14),
             if (_loading)

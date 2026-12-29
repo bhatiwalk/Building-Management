@@ -22,13 +22,14 @@ export function insertFlat(flat) {
     `INSERT INTO flats
        (id, flat_number, flat_type, tenant_name, phone, aadhar_number, emergency_contact,
         monthly_rent, security_deposit, check_in_date, lease_end_date, members, status, notes,
-        due_date)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        due_date, payment_qr_slot)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       flat.id, flat.flatNumber, flat.flatType ?? '2 BHK', flat.tenantName ?? null, flat.phone ?? null,
       flat.aadharNumber ?? null, flat.emergencyContact ?? null, flat.monthlyRent ?? 0,
       flat.securityDeposit ?? 0, flat.checkInDate ?? null, flat.leaseEndDate ?? null,
       flat.members ?? null, flat.status ?? 'Active', flat.notes ?? null, flat.dueDate ?? null,
+      flat.paymentQrSlot ?? null,
     ],
   );
 }
@@ -45,6 +46,7 @@ const COLUMNS = {
   checkInDate: 'check_in_date',
   leaseEndDate: 'lease_end_date',
   dueDate: 'due_date',
+  paymentQrSlot: 'payment_qr_slot',
   members: 'members',
   status: 'status',
   notes: 'notes',

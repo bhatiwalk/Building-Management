@@ -41,6 +41,7 @@ const STAFF_COLUMNS = {
 
 const FLAT_COLUMNS = {
   due_date: 'TEXT',
+  payment_qr_slot: "TEXT CHECK (payment_qr_slot IN ('1', '2'))",
 };
 
 function columnsOf(db, table) {

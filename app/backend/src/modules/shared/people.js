@@ -38,6 +38,7 @@ export function flatDto(row, extra = {}) {
     securityDeposit: row.security_deposit,
     checkInDate: row.check_in_date,
     dueDate: row.due_date,
+    paymentQrSlot: row.payment_qr_slot ?? null,
     leaseEndDate: row.lease_end_date,
     members: row.members,
     status: row.status,

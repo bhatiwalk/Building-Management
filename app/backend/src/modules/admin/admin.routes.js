@@ -47,6 +47,7 @@ export function registerAdminRoutes(router) {
   router.delete('/api/admin/rent/:id', guarded(controller.deleteRentHandler));
   router.get('/api/admin/payment-qr', guarded(controller.paymentQrHandler));
   router.post('/api/admin/payment-qr', guarded(controller.uploadPaymentQrHandler));
+  router.put('/api/admin/payment-qr-assignments', guarded(controller.setPaymentQrAssignmentsHandler));
   router.get('/api/admin/light-bills', guarded(controller.listLightBillsHandler));
   router.put('/api/admin/light-bills/:id', guarded(controller.setLightBillStatusHandler));
   router.delete('/api/admin/light-bills/:id', guarded(controller.deleteLightBillHandler));

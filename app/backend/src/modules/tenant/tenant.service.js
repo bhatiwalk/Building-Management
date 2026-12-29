@@ -3,7 +3,7 @@ import { currentPeriod, periodLabel } from '../../utils/id.js';
 import { nextBillPeriod, prevBillPeriod } from '../../utils/rentCycle.js';
 import { findByNumber } from '../../models/flat.model.js';
 import { findPeriod, listByFlat as listRentByFlat, updateRent } from '../../models/rent.model.js';
-import { getSetting } from '../../models/setting.model.js';
+import { paymentQrForFlat } from '../../utils/paymentQr.js';
 import * as leaving from '../../models/leaving.model.js';
 import { listByFlat, countOpenByFlat } from '../../models/complaint.model.js';
 import { listAll as listNotices } from '../../models/notice.model.js';
@@ -42,12 +42,15 @@ function toFlatDto(row) {
     leaseEndDate: row.lease_end_date,
     members: row.members,
     status: row.status,
+    paymentQrSlot: row.payment_qr_slot ?? null,
+    paymentQrEffectiveSlot: paymentQrForFlat(row).slot,
   };
 }
 
 function toRentDto(row, flat) {
   const dto = rentDto(row, { checkInDate: flat?.check_in_date, dueDate: flat?.due_date });
-  const paymentQrUrl = getSetting('payment_qr_url');
+  const qr = paymentQrForFlat(flat);
+  const paymentQrUrl = qr.url;
   return {
     period: row.period,
     month: periodLabel(row.period),
@@ -60,6 +63,8 @@ function toRentDto(row, flat) {
     screenshotUrl: row.screenshot_url ?? null,
     submittedAt: row.submitted_at ?? null,
     paymentQrUrl,
+    paymentQrSlot: qr.slot,
+    paymentQrLabel: `QR ${qr.slot}`,
     paymentMethods: ['UPI'],
     cycleStart: dto.cycleStart,
     cycleEnd: dto.cycleEnd,
@@ -255,6 +260,7 @@ export function getSummary(user) {
     ?? findPeriod(flat.flat_number, period)
     ?? (cycle ? null : findPeriod(flat.flat_number, currentPeriod()));
 
+  const flatQr = paymentQrForFlat(flat);
   const currentRent = rent ? toRentDto(rent, flat) : {
     period,
     month: periodLabel(period),
@@ -266,7 +272,9 @@ export function getSummary(user) {
     receiptNo: null,
     screenshotUrl: null,
     submittedAt: null,
-    paymentQrUrl: getSetting('payment_qr_url'),
+    paymentQrUrl: flatQr.url,
+    paymentQrSlot: flatQr.slot,
+    paymentQrLabel: `QR ${flatQr.slot}`,
     paymentMethods: ['UPI'],
     cycleStart: cycle?.cycleStart ?? null,
     cycleEnd: cycle?.cycleEnd ?? null,
@@ -318,7 +326,9 @@ export function getSummary(user) {
     rentCycle: rentCycleObj,
     currentPeriod: shownPeriod,
     currentPeriodLabel: periodLabel(shownPeriod),
-    paymentQrUrl: getSetting('payment_qr_url'),
+    paymentQrUrl: flatQr.url,
+    paymentQrSlot: flatQr.slot,
+    paymentQrLabel: `QR ${flatQr.slot}`,
     paymentMethods: ['UPI'],
     currentRent,
     overdueReminder: currentRent.status === 'Overdue' ? {
@@ -362,7 +372,9 @@ export function getRentHistory(user, year) {
     rentCycle: cycle,
     paid: sums.paid ?? 0,
     pending: sums.pending ?? 0,
-    paymentQrUrl: getSetting('payment_qr_url'),
+    paymentQrUrl: paymentQrForFlat(flat).url,
+    paymentQrSlot: paymentQrForFlat(flat).slot,
+    paymentQrLabel: `QR ${paymentQrForFlat(flat).slot}`,
     paymentMethods: ['UPI'],
     payments: rows.map((row) => toRentDto(row, flat)),
   };
@@ -400,7 +412,8 @@ export function submitPayment(user, period, method, screenshotUrl) {
     body: `Flat ${flat.flat_number} submitted rent payment for ${wanted} (${chosen})`,
   });
   const updated = findPeriod(flat.flat_number, wanted);
-  return { payment: toRentDto(updated, flat), paymentQrUrl: getSetting('payment_qr_url') };
+  const qr = paymentQrForFlat(flat);
+  return { payment: toRentDto(updated, flat), paymentQrUrl: qr.url, paymentQrSlot: qr.slot, paymentQrLabel: `QR ${qr.slot}` };
 }
 
 export function getNotices() {
