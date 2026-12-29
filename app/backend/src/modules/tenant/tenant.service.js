@@ -1,6 +1,5 @@
 import { config } from '../../config.js';
 import { currentPeriod, periodLabel } from '../../utils/id.js';
-import { nextBillPeriod, prevBillPeriod } from '../../utils/rentCycle.js';
 import { findByNumber } from '../../models/flat.model.js';
 import { findPeriod, listByFlat as listRentByFlat, updateRent } from '../../models/rent.model.js';
 import { paymentQrForFlat } from '../../utils/paymentQr.js';
@@ -235,37 +234,21 @@ function rentNotice(rent) {
 export function getSummary(user) {
   const flat = flatOf(user);
   const cycle = cycleFor(flat);
-  const period = cycle?.period ?? currentPeriod();
-  // The member pays the oldest unpaid rent first. Show that bill,
-  // even when a new cycle has started. So the overdue notice never
-  // hides behind the new month bill.
-  const unpaid = visibleRentRows(listRentByFlat(flat.flat_number), flat)
-    .slice()
-    .sort((a, b) => a.period.localeCompare(b.period))
-    .find((row) => row.status !== 'Paid') ?? null;
-  const unpaidDto = unpaid ? toRentDto(unpaid, flat) : null;
-  const unpaidIsCurrent = unpaidDto && (
-    unpaidDto.status === 'Overdue'
-    || unpaidDto.period === period
-    || unpaidDto.period === currentPeriod()
-    || unpaidDto.period === nextBillPeriod(period)
-    || unpaidDto.period === prevBillPeriod(period)
-  );
-  // A pending bill of the current cycle is shown first. An older
-  // overdue bill takes its place. So the member never pays the new
-  // month rent while the old rent waits.
-  const shown = unpaidIsCurrent ? unpaid : null;
-  const rent = shown
-    ?? findPeriod(flat.flat_number, currentPeriod())
-    ?? findPeriod(flat.flat_number, period)
-    ?? (cycle ? null : findPeriod(flat.flat_number, currentPeriod()));
+  // Home shows only the new (current) month's bill. As soon as a new
+  // month starts, that month's bill is the one shown here. Last
+  // month's bill is never shown on Home (older bills stay in the
+  // Rent history list only).
+  const billPeriod = currentPeriod();
+  const period = billPeriod;
+  const rent = findPeriod(flat.flat_number, billPeriod);
+  const info = dueDateForPeriod(flat.check_in_date, billPeriod, new Date(), flat.due_date);
 
   const flatQr = paymentQrForFlat(flat);
   const currentRent = rent ? toRentDto(rent, flat) : {
     period,
     month: periodLabel(period),
     amount: flat.monthly_rent,
-    status: cycle?.isOverdue ? 'Overdue' : 'Pending',
+    status: info?.isOverdue ? 'Overdue' : 'Pending',
     rawStatus: 'Pending',
     method: null,
     paidDate: null,
@@ -276,15 +259,36 @@ export function getSummary(user) {
     paymentQrSlot: flatQr.slot,
     paymentQrLabel: `QR ${flatQr.slot}`,
     paymentMethods: ['UPI'],
-    cycleStart: cycle?.cycleStart ?? null,
-    cycleEnd: cycle?.cycleEnd ?? null,
-    dueDate: cycle?.dueDate ?? null,
-    dueAt: cycle?.dueAt ?? null,
-    hasDueDate: Boolean(cycle?.hasDueDate),
-    daysLeft: cycle?.daysLeft ?? null,
-    daysOverdue: cycle?.daysOverdue ?? null,
-    isOverdue: Boolean(cycle?.isOverdue),
+    cycleStart: info?.cycleStart ?? cycle?.cycleStart ?? null,
+    cycleEnd: info?.cycleEnd ?? cycle?.cycleEnd ?? null,
+    dueDate: info?.dueDate ?? cycle?.dueDate ?? null,
+    dueAt: info?.dueAt ?? cycle?.dueAt ?? null,
+    hasDueDate: Boolean(info?.hasDueDate ?? cycle?.hasDueDate),
+    daysLeft: info?.daysLeft ?? cycle?.daysLeft ?? null,
+    daysOverdue: info?.daysOverdue ?? cycle?.daysOverdue ?? null,
+    isOverdue: Boolean(info?.isOverdue ?? cycle?.isOverdue),
   };
+
+  // Unpaid bills from before this month are added on top of this
+  // month's bill on Home. The old bills themselves stay in the Rent
+  // history list; here the member sees them added to the new month
+  // total. A bill whose screenshot is already submitted (waiting
+  // for approval) is not added again.
+  const previousUnpaid = visibleRentRows(listRentByFlat(flat.flat_number), flat)
+    .filter((row) => row.period < billPeriod && row.status !== 'Paid' && !row.submitted_at)
+    .sort((a, b) => a.period.localeCompare(b.period))
+    .map((row) => {
+      const dto = toRentDto(row, flat);
+      return {
+        period: dto.period,
+        month: dto.month,
+        amount: dto.amount,
+        status: dto.status,
+        dueDate: dto.dueDate,
+      };
+    });
+  const previousUnpaidTotal = previousUnpaid.reduce((sum, row) => sum + row.amount, 0);
+  const totalDueAmount = (currentRent.status === 'Paid' ? 0 : currentRent.amount) + previousUnpaidTotal;
 
   const rentNoticeObj = rentNotice(currentRent);
   // The home title uses the shown bill. Example: the December 2026
@@ -331,6 +335,9 @@ export function getSummary(user) {
     paymentQrLabel: `QR ${flatQr.slot}`,
     paymentMethods: ['UPI'],
     currentRent,
+    previousUnpaid,
+    previousUnpaidTotal,
+    totalDueAmount,
     overdueReminder: currentRent.status === 'Overdue' ? {
       dueDate: currentRent.dueDate,
       dueAt: currentRent.dueAt,

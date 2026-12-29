@@ -111,6 +111,32 @@ class RentStatus {
   }
 }
 
+/// One unpaid bill from a month before the current month, added
+/// on top of this month's bill on the Home page.
+class PreviousUnpaid {
+  const PreviousUnpaid({
+    required this.period,
+    required this.month,
+    required this.amount,
+    this.status,
+    this.dueDate,
+  });
+
+  final String period;
+  final String month;
+  final int amount;
+  final String? status;
+  final String? dueDate;
+
+  factory PreviousUnpaid.fromJson(Map<String, dynamic> json) => PreviousUnpaid(
+    period: '${json['period'] ?? ''}',
+    month: '${json['month'] ?? ''}',
+    amount: (json['amount'] as num?)?.toInt() ?? 0,
+    status: json['status'] as String?,
+    dueDate: json['dueDate'] as String?,
+  );
+}
+
 class TenantSummary {
   const TenantSummary({
     required this.name,
@@ -121,6 +147,9 @@ class TenantSummary {
     required this.openComplaints,
     this.checkInDate,
     this.paymentQrUrl,
+    this.previousUnpaid = const <PreviousUnpaid>[],
+    this.previousUnpaidTotal = 0,
+    this.totalDueAmount,
   });
 
   final String name;
@@ -131,6 +160,9 @@ class TenantSummary {
   final int openComplaints;
   final String? checkInDate;
   final String? paymentQrUrl;
+  final List<PreviousUnpaid> previousUnpaid;
+  final int previousUnpaidTotal;
+  final int? totalDueAmount;
 
   factory TenantSummary.fromJson(Map<String, dynamic> json) {
     final tenant =
@@ -154,6 +186,12 @@ class TenantSummary {
       paymentQrUrl:
           (json['paymentQrUrl'] as String?) ??
           ((json['currentRent'] as Map?)?['paymentQrUrl'] as String?),
+      previousUnpaid: ((json['previousUnpaid'] as List?) ?? const <dynamic>[])
+          .whereType<Map>()
+          .map((row) => PreviousUnpaid.fromJson(row.cast<String, dynamic>()))
+          .toList(),
+      previousUnpaidTotal: (json['previousUnpaidTotal'] as num?)?.toInt() ?? 0,
+      totalDueAmount: (json['totalDueAmount'] as num?)?.toInt(),
     );
   }
 }

@@ -20,13 +20,17 @@ function fill(summary) {
   document.getElementById('flat-pill').textContent = `Flat ${flat.flatNumber} · ${flat.flatType}`;
 
   const awaiting = Boolean(currentRent.submittedAt) && currentRent.status !== 'Paid';
+  const prevTotal = summary.previousUnpaidTotal ?? 0;
+  const prevText = prevTotal > 0
+    ? ` · + Last month unpaid ${money(prevTotal)} · Total ${money(summary.totalDueAmount ?? currentRent.amount + prevTotal)}`
+    : '';
   document.getElementById('rent-label').textContent = `Rent for ${currentPeriodLabel}`;
   document.getElementById('rent-amount').textContent = money(currentRent.amount);
-  document.getElementById('rent-sub').textContent = currentRent.status === 'Paid'
+  document.getElementById('rent-sub').textContent = (currentRent.status === 'Paid'
     ? `Rent collected${currentRent.paidDate ? ` on ${fmtDate(currentRent.paidDate)}` : ''}`
     : awaiting
       ? 'Payment submitted · waiting for approval'
-      : (dayLine(currentRent) ?? '');
+      : (dayLine(currentRent) ?? '')) + prevText;
 
   document.getElementById('rent-checkin').textContent = flat.checkInDate
     ? `Check-in date ${fmtDate(flat.checkInDate)}`

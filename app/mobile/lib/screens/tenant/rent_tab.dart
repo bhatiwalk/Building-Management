@@ -42,7 +42,10 @@ class _RentTabState extends State<RentTab> {
     });
 
     try {
-      final data = await AppSession.api.get('/api/tenant/rent?year=$_year', token: token);
+      final data = await AppSession.api.get(
+        '/api/tenant/rent?year=$_year',
+        token: token,
+      );
       if (!mounted) return;
       setState(() {
         _data = RentYear.fromJson(data);
@@ -94,7 +97,12 @@ class _RentTabState extends State<RentTab> {
                       value: _year,
                       underline: const SizedBox.shrink(),
                       items: <int>[_thisYear, _thisYear - 1, _thisYear - 2]
-                          .map((year) => DropdownMenuItem<int>(value: year, child: Text('$year')))
+                          .map(
+                            (year) => DropdownMenuItem<int>(
+                              value: year,
+                              child: Text('$year'),
+                            ),
+                          )
                           .toList(),
                       onChanged: (value) {
                         if (value == null) return;
@@ -111,13 +119,23 @@ class _RentTabState extends State<RentTab> {
                     child: Center(child: CircularProgressIndicator()),
                   )
                 else if (_error != null)
-                  Text(_error!, style: const TextStyle(color: AppColors.roseInk))
+                  Text(
+                    _error!,
+                    style: const TextStyle(color: AppColors.roseInk),
+                  )
                 else if (data != null) ...<Widget>[
                   Row(
                     children: <Widget>[
-                      Expanded(child: StatTile(label: 'Paid', value: money(data.paid))),
+                      Expanded(
+                        child: StatTile(label: 'Paid', value: money(data.paid)),
+                      ),
                       const SizedBox(width: 10),
-                      Expanded(child: StatTile(label: 'Pending', value: money(data.pending))),
+                      Expanded(
+                        child: StatTile(
+                          label: 'Pending',
+                          value: money(data.pending),
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -175,7 +193,11 @@ class _RentTabState extends State<RentTab> {
                                     ),
                                   ),
                                 ),
-                                StatusBadge(payment.isAwaitingApproval ? 'Awaiting approval' : payment.status),
+                                StatusBadge(
+                                  payment.isAwaitingApproval
+                                      ? 'Awaiting approval'
+                                      : payment.status,
+                                ),
                               ],
                             ),
                             const SizedBox(height: 6),
@@ -183,57 +205,65 @@ class _RentTabState extends State<RentTab> {
                               children: <Widget>[
                                 Text(
                                   money(payment.amount),
-                                  style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+                                  style: const TextStyle(
+                                    fontSize: 12.5,
+                                    color: AppColors.muted,
+                                  ),
                                 ),
                                 const Spacer(),
                                 Text(
                                   payment.isPaid
                                       ? 'Rent collected${payment.paidDate != null ? ' · ${shortDate(payment.paidDate)}' : ''}'
                                       : payment.isAwaitingApproval
-                                          ? 'Payment submitted · waiting for approval'
-                                          : dueLine(
-                                              daysLeft: payment.daysLeft,
-                                              daysOverdue: payment.daysOverdue,
-                                              overdue: payment.isOverdue,
-                                              hasDueDate: (payment.dueDate ?? '').isNotEmpty,
-                                            ),
-                                  style: const TextStyle(fontSize: 11, color: Color(0xFF8B94A7)),
+                                      ? 'Payment submitted · waiting for approval'
+                                      : dueLine(
+                                          daysLeft: payment.daysLeft,
+                                          daysOverdue: payment.daysOverdue,
+                                          overdue: payment.isOverdue,
+                                          hasDueDate: (payment.dueDate ?? '')
+                                              .isNotEmpty,
+                                        ),
+                                  style: const TextStyle(
+                                    fontSize: 11,
+                                    color: Color(0xFF8B94A7),
+                                  ),
                                 ),
                               ],
                             ),
                             if (!payment.isPaid &&
-                                (payment.isAwaitingApproval ||
-                                    dueLine(
-                                      daysLeft: payment.daysLeft,
-                                      daysOverdue: payment.daysOverdue,
-                                      overdue: payment.isOverdue,
-                                      hasDueDate: (payment.dueDate ?? '').isNotEmpty,
-                                    ).isNotEmpty)) ...<Widget>[
-                              if (!payment.isAwaitingApproval &&
-                                  dueLine(
-                                    daysLeft: payment.daysLeft,
-                                    daysOverdue: payment.daysOverdue,
-                                    overdue: payment.isOverdue,
-                                    hasDueDate: (payment.dueDate ?? '').isNotEmpty,
-                                  ).isNotEmpty) ...<Widget>[
-                                const SizedBox(height: 6),
-                                Text(
-                                  dueLine(
-                                    daysLeft: payment.daysLeft,
-                                    daysOverdue: payment.daysOverdue,
-                                    overdue: payment.isOverdue,
-                                    hasDueDate: (payment.dueDate ?? '').isNotEmpty,
-                                  ),
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: payment.isOverdue ? AppColors.roseInk : AppColors.amberInk,
-                                  ),
+                                !payment.isAwaitingApproval &&
+                                dueLine(
+                                  daysLeft: payment.daysLeft,
+                                  daysOverdue: payment.daysOverdue,
+                                  overdue: payment.isOverdue,
+                                  hasDueDate:
+                                      (payment.dueDate ?? '').isNotEmpty,
+                                ).isNotEmpty) ...<Widget>[
+                              const SizedBox(height: 6),
+                              Text(
+                                dueLine(
+                                  daysLeft: payment.daysLeft,
+                                  daysOverdue: payment.daysOverdue,
+                                  overdue: payment.isOverdue,
+                                  hasDueDate:
+                                      (payment.dueDate ?? '').isNotEmpty,
                                 ),
-                                DueRentCard(rent: payment),
-                              ],
-                              PaymentCard(rent: payment, paymentQrUrl: data.paymentQrUrl, onPaid: _load),
+                                style: TextStyle(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w700,
+                                  color: payment.isOverdue
+                                      ? AppColors.roseInk
+                                      : AppColors.amberInk,
+                                ),
+                              ),
+                              DueRentCard(rent: payment),
                             ],
+                            if (!payment.isPaid)
+                              PaymentCard(
+                                rent: payment,
+                                paymentQrUrl: data.paymentQrUrl,
+                                onPaid: _load,
+                              ),
                           ],
                         ),
                       ),
@@ -250,9 +280,15 @@ class _RentTabState extends State<RentTab> {
   Widget _row(String label, String value) {
     return Row(
       children: <Widget>[
-        Text(label, style: const TextStyle(fontSize: 12.5, color: AppColors.muted)),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12.5, color: AppColors.muted),
+        ),
         const Spacer(),
-        Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+        Text(
+          value,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+        ),
       ],
     );
   }

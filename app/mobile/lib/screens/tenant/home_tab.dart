@@ -45,8 +45,14 @@ class _HomeTabState extends State<HomeTab> {
     });
 
     try {
-      final summary = await AppSession.api.get('/api/tenant/summary', token: token);
-      final notices = await AppSession.api.get('/api/tenant/notices', token: token);
+      final summary = await AppSession.api.get(
+        '/api/tenant/summary',
+        token: token,
+      );
+      final notices = await AppSession.api.get(
+        '/api/tenant/notices',
+        token: token,
+      );
 
       if (!mounted) return;
       setState(() {
@@ -58,7 +64,10 @@ class _HomeTabState extends State<HomeTab> {
         _loading = false;
       });
       try {
-        final notif = await AppSession.api.get('/api/notifications', token: token);
+        final notif = await AppSession.api.get(
+          '/api/notifications',
+          token: token,
+        );
         if (!mounted) return;
         setState(() => _unread = (notif['unreadCount'] as num?)?.toInt() ?? 0);
       } on ApiException {
@@ -114,10 +123,34 @@ class _HomeTabState extends State<HomeTab> {
                   const SizedBox(height: 8),
                   Row(
                     children: <Widget>[
-                      _quick(Icons.receipt_long_rounded, 'Rent', AppColors.greenBg, AppColors.greenInk, () => widget.onOpenTab(1)),
-                      _quick(Icons.build_rounded, 'Repair', AppColors.roseBg, AppColors.roseInk, () => widget.onOpenTab(2)),
-                      _quick(Icons.campaign_rounded, 'Notices', const Color(0xFFF3E8FF), const Color(0xFF7C3AED), () => widget.onOpenTab(3)),
-                      _quick(Icons.person_rounded, 'Profile', AppColors.soft, AppColors.navy, () => widget.onOpenTab(4)),
+                      _quick(
+                        Icons.receipt_long_rounded,
+                        'Rent',
+                        AppColors.greenBg,
+                        AppColors.greenInk,
+                        () => widget.onOpenTab(1),
+                      ),
+                      _quick(
+                        Icons.build_rounded,
+                        'Repair',
+                        AppColors.roseBg,
+                        AppColors.roseInk,
+                        () => widget.onOpenTab(2),
+                      ),
+                      _quick(
+                        Icons.campaign_rounded,
+                        'Notices',
+                        const Color(0xFFF3E8FF),
+                        const Color(0xFF7C3AED),
+                        () => widget.onOpenTab(3),
+                      ),
+                      _quick(
+                        Icons.person_rounded,
+                        'Profile',
+                        AppColors.soft,
+                        AppColors.navy,
+                        () => widget.onOpenTab(4),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -132,7 +165,10 @@ class _HomeTabState extends State<HomeTab> {
                   ),
                   const SizedBox(height: 8),
                   if (_notices.isEmpty)
-                    const Text('No notices yet.', style: TextStyle(fontSize: 12.5, color: AppColors.muted))
+                    const Text(
+                      'No notices yet.',
+                      style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                    )
                   else
                     _noticeCard(_notices.first),
                 ],
@@ -162,25 +198,25 @@ class _HomeTabState extends State<HomeTab> {
     final dueValue = rent == null
         ? '—'
         : rent.isPaid
-            ? 'Paid'
-            : rent.isAwaitingApproval
-                ? 'Waiting'
-                : rent.isOverdue
-                    ? '${rent.daysOverdue ?? 0}d over'
-                    : rent.daysLeft != null
-                        ? '${rent.daysLeft}d left'
-                        : rent.dueDate != null
-                            ? shortDate(rent.dueDate)
-                            : '—';
+        ? 'Paid'
+        : rent.isAwaitingApproval
+        ? 'Waiting'
+        : rent.isOverdue
+        ? '${rent.daysOverdue ?? 0}d over'
+        : rent.daysLeft != null
+        ? '${rent.daysLeft}d left'
+        : rent.dueDate != null
+        ? shortDate(rent.dueDate)
+        : '—';
     final dueLabel = rent == null
         ? 'Due date'
         : rent.isPaid
-            ? 'Rent status'
-            : rent.isAwaitingApproval
-                ? 'Approval'
-                : rent.isOverdue
-                    ? 'Overdue'
-                    : 'Left to pay';
+        ? 'Rent status'
+        : rent.isAwaitingApproval
+        ? 'Approval'
+        : rent.isOverdue
+        ? 'Overdue'
+        : 'Left to pay';
 
     return Container(
       decoration: const BoxDecoration(
@@ -216,7 +252,9 @@ class _HomeTabState extends State<HomeTab> {
                       height: 54,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.25),
+                        ),
                       ),
                       child: ClipOval(
                         child: Image.asset(
@@ -234,7 +272,10 @@ class _HomeTabState extends State<HomeTab> {
                         children: <Widget>[
                           const Text(
                             'Welcome back',
-                            style: TextStyle(fontSize: 11.5, color: Color(0xFFB9C6E0)),
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: Color(0xFFB9C6E0),
+                            ),
                           ),
                           const SizedBox(height: 2),
                           Text(
@@ -253,7 +294,10 @@ class _HomeTabState extends State<HomeTab> {
                     NotificationBell(
                       count: _unread,
                       onPressed: () async {
-                        await showNotificationShade(context, onNavigate: _navigateByType);
+                        await showNotificationShade(
+                          context,
+                          onNavigate: _navigateByType,
+                        );
                         _load();
                       },
                     ),
@@ -262,7 +306,10 @@ class _HomeTabState extends State<HomeTab> {
                 if (summary != null) ...<Widget>[
                   const SizedBox(height: 14),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(999),
@@ -279,11 +326,25 @@ class _HomeTabState extends State<HomeTab> {
                   const SizedBox(height: 16),
                   Row(
                     children: <Widget>[
-                      _glassStat(money(rent?.amount ?? 0), 'Rent this month'),
+                      _glassStat(
+                        money(
+                          summary.previousUnpaidTotal > 0
+                              ? (summary.totalDueAmount ??
+                                    (rent?.amount ?? 0) +
+                                        summary.previousUnpaidTotal)
+                              : (rent?.amount ?? 0),
+                        ),
+                        summary.previousUnpaidTotal > 0
+                            ? 'Total due'
+                            : 'Rent this month',
+                      ),
                       const SizedBox(width: 10),
                       _glassStat(dueValue, dueLabel),
                       const SizedBox(width: 10),
-                      _glassStat('${summary.openComplaints}', 'Open complaints'),
+                      _glassStat(
+                        '${summary.openComplaints}',
+                        'Open complaints',
+                      ),
                     ],
                   ),
                 ],
@@ -310,7 +371,11 @@ class _HomeTabState extends State<HomeTab> {
               value,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Colors.white),
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
             ),
             const SizedBox(height: 2),
             Text(
@@ -357,14 +422,20 @@ class _HomeTabState extends State<HomeTab> {
                   children: <Widget>[
                     Text(
                       title,
-                      style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800),
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
                       subtitle,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11.5, color: AppColors.muted),
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        color: AppColors.muted,
+                      ),
                     ),
                   ],
                 ),
@@ -409,7 +480,11 @@ class _HomeTabState extends State<HomeTab> {
                 Expanded(
                   child: Text(
                     'All clear — nothing pending right now.',
-                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.greenInk),
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.greenInk,
+                    ),
                   ),
                 ),
               ],
@@ -420,7 +495,8 @@ class _HomeTabState extends State<HomeTab> {
             _taskCard(
               dot: const Color(0xFF2B6B57),
               title: 'Rent collected successfully',
-              subtitle: 'Paid${rent.paidDate != null ? ' on ${shortDate(rent.paidDate)}' : ''}'
+              subtitle:
+                  'Paid${rent.paidDate != null ? ' on ${shortDate(rent.paidDate)}' : ''}'
                   '${rent.method != null && rent.method!.isNotEmpty ? ' · ${rent.method}' : ''}',
               onTap: () => widget.onOpenTab(1),
             )
@@ -433,12 +509,14 @@ class _HomeTabState extends State<HomeTab> {
             )
           else
             _taskCard(
-              dot: rent.isOverdue ? const Color(0xFFC0392B) : const Color(0xFFD97706),
+              dot: rent.isOverdue
+                  ? const Color(0xFFC0392B)
+                  : const Color(0xFFD97706),
               title: rent.isOverdue
                   ? 'Rent overdue'
                   : rent.dueDate != null
-                      ? 'Rent due ${shortDate(rent.dueDate)}'
-                      : 'Rent pending',
+                  ? 'Rent due ${shortDate(rent.dueDate)}'
+                  : 'Rent pending',
               subtitle: '${money(rent.amount)} · Pay or upload screenshot',
               onTap: () => widget.onOpenTab(1),
             ),
@@ -456,7 +534,9 @@ class _HomeTabState extends State<HomeTab> {
 
   Widget _rentCard(TenantSummary summary) {
     final rent = summary.currentRent;
-    final titleMonth = rent.month.isNotEmpty ? rent.month : summary.currentPeriodLabel;
+    final titleMonth = rent.month.isNotEmpty
+        ? rent.month
+        : summary.currentPeriodLabel;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -482,31 +562,70 @@ class _HomeTabState extends State<HomeTab> {
               Expanded(
                 child: Text(
                   money(rent.amount),
-                  style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-              StatusBadge(rent.isAwaitingApproval ? 'Awaiting approval' : rent.status),
+              StatusBadge(
+                rent.isAwaitingApproval ? 'Awaiting approval' : rent.status,
+              ),
             ],
           ),
           const SizedBox(height: 4),
           if (rent.isPaid)
             Text(
               'Rent collected${rent.paidDate != null ? ' on ${shortDate(rent.paidDate)}' : ''}',
-              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.muted),
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.muted,
+              ),
             )
           else if (rent.isAwaitingApproval)
             const Text(
               'Payment submitted · waiting for approval',
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.amberInk),
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.amberInk,
+              ),
             ),
+          if (summary.previousUnpaidTotal > 0) ...<Widget>[
+            const SizedBox(height: 6),
+            for (final prev in summary.previousUnpaid)
+              Text(
+                '+ Last month unpaid (${prev.month}): ${money(prev.amount)}',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.roseInk,
+                ),
+              ),
+            Text(
+              'Total to pay: ${money(summary.totalDueAmount ?? rent.amount + summary.previousUnpaidTotal)}',
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
+            ),
+          ],
           DueRentCard(rent: rent),
-          PaymentCard(rent: rent, paymentQrUrl: summary.paymentQrUrl, onPaid: _load),
+          PaymentCard(
+            rent: rent,
+            paymentQrUrl: summary.paymentQrUrl,
+            onPaid: _load,
+          ),
         ],
       ),
     );
   }
 
-  Widget _quick(IconData icon, String label, Color bg, Color fg, VoidCallback onTap) {
+  Widget _quick(
+    IconData icon,
+    String label,
+    Color bg,
+    Color fg,
+    VoidCallback onTap,
+  ) {
     return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 3),
@@ -534,7 +653,10 @@ class _HomeTabState extends State<HomeTab> {
                 const SizedBox(height: 6),
                 Text(
                   label,
-                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ],
             ),
@@ -551,7 +673,9 @@ class _HomeTabState extends State<HomeTab> {
       builder: (dialogContext) {
         return Dialog(
           backgroundColor: AppColors.surface,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
             child: Column(
@@ -563,7 +687,10 @@ class _HomeTabState extends State<HomeTab> {
                     Expanded(
                       child: Text(
                         notice.title,
-                        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                     if (notice.isPinned) const StatusBadge('Pinned'),
@@ -584,7 +711,9 @@ class _HomeTabState extends State<HomeTab> {
                   width: double.infinity,
                   height: 48,
                   child: FilledButton(
-                    style: FilledButton.styleFrom(backgroundColor: AppColors.navy),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.navy,
+                    ),
                     onPressed: () => Navigator.of(dialogContext).pop(),
                     child: const Text('Close'),
                   ),
@@ -601,35 +730,41 @@ class _HomeTabState extends State<HomeTab> {
     return GestureDetector(
       onTap: () => _openNotice(notice),
       child: Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Expanded(
-                child: Text(
-                  notice.title,
-                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(
+                    notice.title,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                 ),
-              ),
-              if (notice.isPinned) const StatusBadge('Pinned'),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Text(notice.content, style: const TextStyle(fontSize: 12, color: AppColors.muted)),
-          const SizedBox(height: 6),
-          Text(
-            shortDate(notice.date),
-            style: const TextStyle(fontSize: 11, color: Color(0xFF8B94A7)),
-          ),
-        ],
-      ),
+                if (notice.isPinned) const StatusBadge('Pinned'),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              notice.content,
+              style: const TextStyle(fontSize: 12, color: AppColors.muted),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              shortDate(notice.date),
+              style: const TextStyle(fontSize: 11, color: Color(0xFF8B94A7)),
+            ),
+          ],
+        ),
       ),
     );
   }
